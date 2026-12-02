@@ -1,14 +1,23 @@
 import type { ReactNode } from 'react';
 import { profile } from '../content/profile';
+import { L, isDE } from '../i18n';
 import { isPlaceholder, SHOW_PLACEHOLDERS } from '../lib/content';
 import { IconDownload } from './Icons';
 
 /** Set to true once you place your CV at public/assets/ (see profile.links.cv). */
 export const CV_READY = true;
 
+/** CV in the page's language first; the other language is one tap away. */
+export const cvFor = (de: boolean) => (de ? profile.links.cvDe : profile.links.cv);
+
 export function CvLink({ className = 'btn', label = 'Download CV', icon = false, children }: { className?: string; label?: string; icon?: boolean; children?: ReactNode }) {
   if (!CV_READY) return null;
-  return <a className={className} href={profile.links.cv} download>{children ?? <>{icon && <IconDownload className="ico" />}{label}</>}</a>;
+  return (
+    <span className="cv-split">
+      <a className={className} href={cvFor(isDE)} download>{children ?? <>{icon && <IconDownload className="ico" />}{label}</>}</a>
+      <a className={`${className} cv-alt`} href={cvFor(!isDE)} download title={L('Download the CV in German', 'Lebenslauf auf Englisch herunterladen')} aria-label={L('Download the CV in German', 'Lebenslauf auf Englisch herunterladen')}>{isDE ? 'EN' : 'DE'}</a>
+    </span>
+  );
 }
 
 /**

@@ -9,6 +9,7 @@ import { L } from './i18n';
 
 // Three.js + physics are only downloaded when someone opens the 3D tour.
 const Drive = lazy(() => import('./pages/Drive'));
+const Cv = lazy(() => import('./pages/Cv'));
 
 /**
  * Routes (hash-based, so any static host works):
@@ -20,7 +21,8 @@ const Drive = lazy(() => import('./pages/Drive'));
 type Route =
   | { view: 'profiles' }
   | { view: 'browse'; profile: ProfileId; open?: string }
-  | { view: 'drive'; open?: string };
+  | { view: 'drive'; open?: string }
+  | { view: 'cv' };
 
 const lastProfile = (): ProfileId => {
   try { const p = profileById(localStorage.getItem('profile')); return p && p.id !== 'explorer' ? p.id : 'recruiter'; } catch { return 'recruiter'; }
@@ -30,6 +32,7 @@ function parse(): Route {
   const [, view, a, b] = decodeURIComponent(window.location.hash).split('/');
   if (view === 'browse' && profileById(a)) return { view: 'browse', profile: a as ProfileId, open: b };
   if (view === 'open') return { view: 'browse', profile: lastProfile(), open: a };
+  if (view === 'cv') return { view: 'cv' };
   if (view === 'drive') return { view: 'drive', open: a?.startsWith('@') ? a.slice(1) : undefined };
   return { view: 'profiles' };
 }
@@ -37,6 +40,7 @@ function parse(): Route {
 function href(r: Route) {
   if (r.view === 'browse') return `#/browse/${r.profile}${r.open ? `/${r.open}` : ''}`;
   if (r.view === 'drive') return `#/drive${r.open ? `/@${r.open}` : ''}`;
+  if (r.view === 'cv') return '#/cv';
   return '#/';
 }
 
@@ -75,7 +79,7 @@ export default function App() {
   }, []);
 
   useEffect(() => {
-    const names: Record<Route['view'], string> = { profiles: L('Who’s viewing?', 'Wer schaut zu?'), browse: L('DevOps & Cloud Engineer', 'DevOps- & Cloud-Engineer'), drive: L('On-call tour', 'Bereitschafts-Tour') };
+    const names: Record<Route['view'], string> = { profiles: L('Who’s viewing?', 'Wer schaut zu?'), browse: L('DevOps & Cloud Engineer', 'DevOps- & Cloud-Engineer'), drive: L('On-call tour', 'Bereitschafts-Tour'), cv: L('CV', 'Lebenslauf') };
     document.title = `Swattik Chatterjee · ${names[route.view]}`;
   }, [route.view]);
 
@@ -93,6 +97,7 @@ export default function App() {
           onDrive={() => { window.scrollTo({ top: 0 }); go({ view: 'drive' }); }}
         />
       )}
+      {route.view === 'cv' && <Suspense fallback={null}><Cv /></Suspense>}
       {route.view === 'drive' && (
         <Suspense fallback={<div className="drive-loader"><div className="bar"><i /></div></div>}>
           <Drive

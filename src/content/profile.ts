@@ -6,7 +6,9 @@
 import { L } from '../i18n';
 
 const links = {
-  cv: '/assets/Swattik_Chatterjee_CV.pdf',
+  /** CV PDFs, generated from these content files with `npm run cv`. */
+  cv: '/assets/Swattik_Chatterjee_CV_EN.pdf',
+  cvDe: '/assets/Swattik_Chatterjee_Lebenslauf_DE.pdf',
   github: 'https://github.com/[your-github]',
   linkedin: 'https://www.linkedin.com/in/[your-linkedin]',
   email: 'chatterjeeswattik1@gmail.com',
@@ -19,6 +21,8 @@ const en = {
   shortName: 'Swattik',
   initials: 'SC',
   headline: 'DevOps & Cloud Engineer',
+  /** Shown on the CV only, never on the website. */
+  phone: '+91 9748756258',
   subHeadline: 'Linux | AWS | Terraform & Ansible | Python | AI Integration | Reliability',
   /** The big hero statement: two lines, the second in the accent gradient. */
   heroLine: ['Zero downtime.', 'Zero drama.'],
@@ -28,6 +32,8 @@ const en = {
   tagline: 'Zero downtime to date. Zero data lost. A perfect 300/300 RHCSA. That’s the standard I hold production to.',
   intro:
     'Computer Science undergraduate (graduating 2027) who already runs production. As DevOps Administrator at Alcove Realty I own the company’s infrastructure end to end, from AWS and Linux to security and recovery, and I build the AI pipelines and MCP servers that connect AI models to the business. Outside work I founded a startup, reached the Grand Finale of Smart India Hackathon 2025 and run my own home lab.',
+  cvSummary:
+    'DevOps & Cloud Engineer who owns production infrastructure end to end at Alcove Realty: zero downtime to date, a Windows Server → Linux migration in one day with zero downtime, and recovery rebuilt as code with Terraform, Ansible and Python, targeting a 15-minute window. RHCSA with a perfect 300/300. Builds the AI pipelines and MCP servers that connect AI models to the business, recognised with the Core Team AI Award 2026. Smart India Hackathon 2025 Grand Finalist and startup founder. Computer Science undergraduate (graduating 2027); works in English and German.',
   valueProposition:
     'I build, secure and automate the infrastructure business applications run on, and I recover it calmly when something breaks.',
   focus: 'Focused on Linux infrastructure, AWS, Python automation and backend engineering.',
@@ -84,6 +90,8 @@ const de: typeof en = {
   tagline: 'Bisher null Ausfallzeit. Null Datenverlust. RHCSA mit perfekten 300/300. Das ist mein Standard für Produktivsysteme.',
   intro:
     'Informatikstudent (Abschluss 2027), der bereits Produktivsysteme verantwortet. Als DevOps Administrator bei Alcove Realty betreue ich die gesamte Infrastruktur des Unternehmens, von AWS und Linux bis zu Sicherheit und Wiederherstellung, und baue die KI-Pipelines und MCP-Server, die KI-Modelle mit dem Geschäft verbinden. Außerdem habe ich ein Startup gegründet, das Grand Finale des Smart India Hackathon 2025 erreicht und betreibe mein eigenes Home Lab.',
+  cvSummary:
+    'DevOps- & Cloud-Engineer, der bei Alcove Realty die gesamte Produktionsinfrastruktur verantwortet: bisher null Ausfallzeit, eine Migration von Windows Server auf Linux an einem Tag ohne Ausfall und eine als Code neu aufgebaute Wiederherstellung mit Terraform, Ansible und Python (Ziel: 15 Minuten). RHCSA mit perfekten 300/300 Punkten. Baut die KI-Pipelines und MCP-Server, die KI-Modelle mit dem Geschäft verbinden, ausgezeichnet mit dem Core Team AI Award 2026. Grand Finalist des Smart India Hackathon 2025 und Startup-Gründer. Informatikstudent (Abschluss 2027); arbeitet auf Deutsch und Englisch.',
   valueProposition:
     'Ich baue, sichere und automatisiere die Infrastruktur, auf der Geschäftsanwendungen laufen, und stelle sie ruhig wieder her, wenn etwas ausfällt.',
   focus: 'Schwerpunkte: Linux-Infrastruktur, AWS, Automatisierung mit Python und Backend-Entwicklung.',

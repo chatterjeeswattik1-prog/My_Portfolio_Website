@@ -36,7 +36,15 @@ export default function Drive({ openId, onOpenChange, onExit }: Props) {
   // incident state
   const [stage, setStage] = useState(0);              // index of the active incident
   const [fixedAt, setFixedAt] = useState<number[]>([]); // seconds since the page, per fixed incident
-  const [fixP, setFixP] = useState(0);
+  // fix progress: React only knows *whether* a fix runs; the bar itself is moved directly (no re-render per frame)
+  const [fixing, setFixing] = useState(false);
+  const fixBar = useRef<HTMLElement | null>(null);
+  const fixPRef = useRef(0);
+  const onFixProgress = useCallback((p: number) => {
+    fixPRef.current = p;
+    if (fixBar.current) fixBar.current.style.transform = `scaleX(${p})`;
+    setFixing(p > 0 && p < 1);
+  }, []);
   const [running, setRunning] = useState(false);
   const [elapsed, setElapsed] = useState(0);
   const [toast, setToast] = useState<number | null>(null); // stage index being paged
@@ -59,7 +67,7 @@ export default function Drive({ openId, onOpenChange, onExit }: Props) {
     const t = elapsedRef.current;
     setFixedAt(a => [...a, t]);
     setResolved(i);
-    setFixP(0);
+    setFixing(false);
     const next = i + 1;
     stageRef.current = next;
     world.current?.setAlarm((STAGES.length - next) / STAGES.length);
@@ -83,7 +91,7 @@ export default function Drive({ openId, onOpenChange, onExit }: Props) {
           onZone: setZone,
           onFirstDrive: () => { if (stageRef.current < STAGES.length) setRunning(true); },
           onOpen: id => openRef.current(id),
-          onFixProgress: setFixP,
+          onFixProgress,
           onFixed,
         });
         await w.init();
@@ -132,7 +140,7 @@ export default function Drive({ openId, onOpenChange, onExit }: Props) {
 
   const again = () => {
     stageRef.current = 0; elapsedRef.current = 0;
-    setStage(0); setFixedAt([]); setElapsed(0); setResult(null); setRunning(false); setResolved(null); setToast(null); setFixP(0);
+    setStage(0); setFixedAt([]); setElapsed(0); setResult(null); setRunning(false); setResolved(null); setToast(null); setFixing(false);
     STAGES.forEach(s => world.current?.setStation(s.zoneId, 'down'));
     world.current?.setAlarm(1);
     world.current?.respawn();
@@ -162,12 +170,12 @@ export default function Drive({ openId, onOpenChange, onExit }: Props) {
 
   // what the bottom card shows: fixing in progress > just resolved > on another station
   let card: JSX.Element | null = null;
-  if (onTarget && fixP > 0 && fixP < 1) {
+  if (onTarget && fixing) {
     card = (
       <div className="fixing">
         <div className="k">{L('Running fix', 'Fix läuft')} · {active.label}</div>
         <div className="cmd"><span className="ps">$</span> {active.cmd}</div>
-        <div className="bar"><i style={{ width: `${fixP * 100}%` }} /></div>
+        <div className="bar"><i ref={el => { fixBar.current = el; if (el) el.style.transform = `scaleX(${fixPRef.current})`; }} /></div>
       </div>
     );
   } else if (resolved !== null) {

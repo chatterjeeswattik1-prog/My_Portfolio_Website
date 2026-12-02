@@ -432,7 +432,8 @@ export default function Browse({ profileId, onSwitchProfile, openId, onOpenChang
                     <button className="uport" onClick={contact}><Leds leds={[{ c: 'green', blink: 'activity' }]} /><IconMail />{L('Email me', 'E-Mail')}</button>
                     <ExtLink href={profile.links.linkedin} className="uport" label="LinkedIn"><Leds leds={[{ c: 'green', blink: 'activity' }]} /><IconLinkedin />LinkedIn</ExtLink>
                     <ExtLink href={profile.links.github} className="uport" label="GitHub"><Leds leds={[{ c: 'green', blink: 'activity' }]} /><IconGithub />GitHub</ExtLink>
-                    {CV_READY && <a className="uport" href={profile.links.cv} download><Leds leds={[{ c: 'green' }]} /><IconDownload />{resume}</a>}
+                    {CV_READY && <a className="uport" href={profile.links.cv} download><Leds leds={[{ c: 'green' }]} /><IconDownload />{L('CV · English', 'Lebenslauf · Englisch')}</a>}
+                    {CV_READY && <a className="uport" href={profile.links.cvDe} download><Leds leds={[{ c: 'green' }]} /><IconDownload />{L('CV · Deutsch', 'Lebenslauf · Deutsch')}</a>}
                   </span>
                 </div>
                 <span className="ear r" aria-hidden />

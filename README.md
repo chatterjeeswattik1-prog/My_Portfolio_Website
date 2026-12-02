@@ -23,7 +23,15 @@ All text lives in `src/content/` (profile, experience, projects, skills, certifi
 
 Anything in `[square brackets]` is a placeholder: highlighted in `npm run dev` (with a checklist in the corner) and hidden in production. Still to fill in: LinkedIn and GitHub URLs (`profile.ts`) , the project links in `projects.ts` (RCADP, Suryadut, Parashurama, Khaww) and the Red Hat verification link (`certifications.ts`). Projects marked `tour: true` (max three, including the `pipeline` one) become racks in the 3D tour.
 
-The CV PDF is served from `public/assets/Swattik_Chatterjee_CV.pdf` (`CV_READY = true` in `src/components/Links.tsx`).
+## CV (English and German PDFs)
+
+The CV is generated from the same content files as the website, so it can't drift: the page is `#/cv` (German: `?lang=de#/cv`). After changing any content, run:
+
+```
+npm run build && npm run cv
+```
+
+This writes `public/assets/Swattik_Chatterjee_CV_EN.pdf` and `public/assets/Swattik_Chatterjee_Lebenslauf_DE.pdf` (uses the installed Microsoft Edge; set `CV_BROWSER=chrome` for Chrome). Every "Résumé" button downloads the CV in the page's language, with a small EN/DE button next to it for the other one. The phone number (`profile.phone`) appears only on the CV, never on the site. Then run `npm run build` once more so the new PDFs are in `dist/`.
 
 ## English / Deutsch
 
