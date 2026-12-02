@@ -15,7 +15,7 @@ export interface Photo {
 }
 
 export const portrait = {
-  src: '/assets/photos/portrait.jpg',
+  src: '/assets/photos/swattik-profile.jpg',
   alt: L('Swattik Chatterjee', 'Swattik Chatterjee'),
 };
 
