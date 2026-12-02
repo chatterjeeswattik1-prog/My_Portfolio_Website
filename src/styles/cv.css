@@ -1,72 +1,42 @@
-/* Printable CV (#/cv). Light, A4, ATS-friendly real text. */
-html.cv-mode, html.cv-mode body { background: #e9ecef !important; color: #1b1f24; overflow-x: hidden; }
-.cv { --ink: #1b1f24; --muted: #5b6470; --accent: #0f766e; --line: #d5dbe1;
-  width: 210mm; min-height: 297mm; margin: 24px auto; padding: 14mm 14mm 12mm; background: #fff; color: var(--ink);
-  font-family: Geist, Inter, system-ui, sans-serif; font-size: 9.4pt; line-height: 1.42; box-shadow: 0 10px 40px rgba(0,0,0,.18); }
-.cv a { color: var(--accent); text-decoration: none; }
-.cv h1, .cv h2, .cv h3, .cv h4, .cv p { margin: 0; }
-.cv ul { margin: 0; padding-left: 13px; }
-.cv li { margin: 1.5px 0; }
+/* Printable CV (#/cv), matching the original Word CV:
+   US Letter, 0.7in side margins, Calibri, dark-blue headings over a thin blue rule.
+   The page margins come from @page so every page (not just the first) gets them. */
+html.cv-mode, html.cv-mode body { background: #e9ecef !important; color: #000; overflow-x: hidden; }
+.cv {
+  --blue: #1f4e78; --rule: #5b9bd5; --link: #0563c1;
+  box-sizing: border-box; width: 8.5in; min-height: 11in; margin: 24px auto; padding: 0.55in 0.7in 0.6in;
+  background: #fff; color: #000; box-shadow: 0 10px 40px rgba(0,0,0,.18);
+  font-family: Calibri, Carlito, 'Segoe UI', Arial, sans-serif; font-size: 10pt; line-height: 1.18;
+}
+.cv * { box-sizing: border-box; }
+.cv p, .cv h1, .cv h2, .cv ul { margin: 0; }
+.cv a { color: var(--link); text-decoration: underline; }
+.cv .sep { margin: 0 .55em; color: #000; }
 
-.cv-head { display: grid; grid-template-columns: 25mm minmax(0, 1fr) auto; gap: 6mm; align-items: center; padding-bottom: 5mm; border-bottom: 2px solid var(--accent); }
-.cv-head img { width: 25mm; height: 25mm; border-radius: 50%; object-fit: cover; object-position: 50% 40%; }
-.cv-id h1 { font-size: 21pt; letter-spacing: -.02em; line-height: 1.1; }
-.cv-role { font-size: 11.5pt; font-weight: 600; color: var(--accent); margin-top: 1mm !important; }
-.cv-sub { font-size: 8.6pt; color: var(--muted); margin-top: 1mm !important; }
-.cv-contact { list-style: none; padding: 0 !important; text-align: right; font-size: 8.6pt; color: var(--muted); }
-.cv-contact li { margin: 0 0 1px; }
+.cv-head { text-align: center; margin-bottom: 8pt; }
+.cv-head h1 { font-size: 17pt; font-weight: 700; color: var(--blue); text-transform: uppercase; letter-spacing: .02em; line-height: 1.15; }
+.cv-head p { font-size: 9.4pt; margin-top: 3pt; }
 
-.cv-grid { display: grid; grid-template-columns: minmax(0, 1fr) 58mm; gap: 7mm; margin-top: 5mm; }
-.cv section { margin-bottom: 4.2mm; }
-.cv h2 { font-size: 8.6pt; font-weight: 700; letter-spacing: .14em; text-transform: uppercase; color: var(--accent); padding-bottom: 1mm; margin-bottom: 2mm !important; border-bottom: 1px solid var(--line); }
-.cv-summary { font-size: 9.6pt; }
+.cv-sec { margin-top: 8pt; }
+.cv-sec h2 { font-size: 11pt; font-weight: 700; color: var(--blue); text-transform: uppercase; letter-spacing: .01em;
+  padding-bottom: 1.5pt; border-bottom: 1pt solid var(--rule); margin-bottom: 5pt; break-after: avoid; }
 
-.cv-job, .cv-proj { margin-bottom: 3.4mm; break-inside: avoid; }
-.cv-job-head { display: flex; justify-content: space-between; gap: 4mm; align-items: baseline; }
-.cv-job h3, .cv-proj h3 { font-size: 10.4pt; }
-.cv-job h3 span { font-weight: 500; color: var(--muted); }
-.cv-when { font-size: 8.6pt; color: var(--muted); white-space: nowrap; }
-.cv-wins { font-size: 8.8pt; font-weight: 600; color: var(--accent); margin: .8mm 0 !important; }
-.cv-award { font-size: 8.8pt; font-weight: 600; color: #a15c00; margin-bottom: .8mm !important; }
-.cv-status { font-size: 8.4pt; color: var(--muted); margin: .4mm 0 .6mm !important; }
-.cv-tech { font-size: 8pt; color: var(--muted); margin-top: .8mm !important; }
+.cv-item { margin-bottom: 4pt; break-inside: avoid; }
+.cv-item.tight { margin-bottom: 3pt; }
+.cv-title { font-weight: 700; break-after: avoid; }
+.cv-light { font-weight: 400; }
+.cv-meta { margin-top: 1.5pt; }
+.cv-tech { font-style: italic; font-size: 9pt; margin-top: 1.5pt; }
+.cv ul { list-style: none; padding: 0; margin-top: 2pt; }
+.cv li { position: relative; padding-left: 22pt; margin: 1pt 0; }
+.cv li::before { content: '•'; position: absolute; left: 10pt; }
+.cv-skill { margin-bottom: 2.5pt; }
 
-.cv aside { font-size: 8.8pt; }
-.cv aside section { break-inside: avoid; }
-.cv-cert { background: #f0faf8; border: 1px solid #bfe3dc; border-radius: 3mm; padding: 3mm; }
-.cv-cert h2 { border: 0; padding: 0; }
-.cv-score { font-weight: 700; color: var(--accent); margin-top: 1mm !important; }
-.cv-list { padding-left: 12px !important; }
-.cv-skill { margin-bottom: 2mm; }
-.cv-skill h4 { font-size: 8.6pt; font-weight: 700; }
-.cv-skill p { color: #39414a; }
-.cv-edu { display: grid; margin-bottom: 2mm; }
-.cv-edu span { color: var(--muted); }
-
-@page { size: A4; margin: 12mm 13mm 11mm; }
+@page { size: Letter; margin: 0.55in 0.7in 0.6in; }
 @media print {
   html.cv-mode, html.cv-mode body { background: #fff !important; }
   .cv { width: auto; min-height: 0; margin: 0; padding: 0; box-shadow: none; }
 }
-@media screen and (max-width: 820px) {
-  .cv { width: auto; min-height: 0; margin: 0; padding: 18px; font-size: 10pt; }
-  .cv-head { grid-template-columns: 64px minmax(0, 1fr); }
-  .cv-head img { width: 64px; height: 64px; }
-  .cv-contact { grid-column: 1 / -1; text-align: left; }
-  .cv-grid { grid-template-columns: 1fr; }
+@media screen and (max-width: 860px) {
+  .cv { width: auto; min-height: 0; margin: 0; padding: 18px; }
 }
-
-/* fit on two pages */
-.cv { font-size: 9pt; line-height: 1.36; }
-.cv ul { padding-left: 4.2mm; }
-.cv li { margin: .8px 0; }
-.cv h2 { break-after: avoid; }
-.cv h3 { break-after: avoid; }
-.cv aside section { break-inside: auto; }
-.cv-skill, .cv-edu, .cv-cert { break-inside: avoid; }
-.cv section { margin-bottom: 3.6mm; }
-.cv-job, .cv-proj { margin-bottom: 2.8mm; }
-.cv-summary { font-size: 9.2pt; }
-.cv-job h3, .cv-proj h3 { font-size: 10pt; }
-.cv-contact { padding-right: 1mm !important; }
-.cv-stack { color: #39414a; }

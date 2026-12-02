@@ -19,8 +19,8 @@ try {
     const page = await browser.newPage();
     await page.goto(`${base}/?lang=${lang}#/cv`, { waitUntil: 'networkidle' });
     await page.evaluate(() => document.fonts.ready);
-    await page.waitForSelector('.cv img');
-    await page.pdf({ path: file, format: 'A4', printBackground: true, preferCSSPageSize: true });
+    await page.waitForSelector('.cv-head h1');
+    await page.pdf({ path: file, format: 'Letter', printBackground: true, preferCSSPageSize: true });
     console.log('wrote', file);
     await page.close();
   }

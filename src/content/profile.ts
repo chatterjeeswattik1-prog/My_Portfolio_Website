@@ -53,6 +53,7 @@ const en = {
     { title: 'Automate the second time', text: 'Do it by hand once to understand it. The second time, it becomes a Python script, a cron job or a pipeline stage.' },
     { title: 'Design for the bad night', text: 'Failover, load balancing, point-in-time recovery and a rollback path, so a failure becomes a log line instead of an incident.' },
   ],
+  softSkills: ['Team Leadership & Collaboration', 'Project Ownership & Accountability', 'Technical Communication', 'Analytical Problem Solving', 'Adaptability in Fast-Paced Environments', 'Cross-functional Coordination', 'Research & Development'],
   interests: [
     'Connecting AI models to real business systems (MCP)',
     'Python development and backend engineering',
@@ -110,6 +111,7 @@ const de: typeof en = {
     { title: 'Beim zweiten Mal automatisieren', text: 'Einmal von Hand, um es zu verstehen. Beim zweiten Mal wird daraus ein Python-Skript, ein Cronjob oder ein Pipeline-Schritt.' },
     { title: 'Für die schlechte Nacht planen', text: 'Failover, Load Balancing, Point-in-Time-Recovery und ein Rollback-Pfad, damit ein Ausfall eine Logzeile bleibt und kein Vorfall wird.' },
   ],
+  softSkills: ['Teamführung & Zusammenarbeit', 'Projektverantwortung', 'Technische Kommunikation', 'Analytisches Problemlösen', 'Anpassungsfähigkeit in schnellen Umgebungen', 'Bereichsübergreifende Koordination', 'Forschung & Entwicklung'],
   interests: [
     'KI-Modelle mit echten Geschäftssystemen verbinden (MCP)',
     'Python-Entwicklung und Backend-Engineering',
