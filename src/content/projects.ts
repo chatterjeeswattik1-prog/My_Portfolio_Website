@@ -1,7 +1,10 @@
 // ---------------------------------------------------------------
 // PROJECTS, in English and German. `status` per component keeps the
 // portfolio honest: implemented (in production / built), lab or proposed.
-// The 3D tour uses the first three projects.
+// `highlights` are the 2–3 headline points shown on the card.
+// The 3D tour uses the projects marked `tour` (max three; one must be
+// the 'pipeline' project, which the game's redeploy stage needs).
+// Links in [square brackets] are placeholders, hidden in production.
 // ---------------------------------------------------------------
 import { L } from '../i18n';
 
@@ -14,25 +17,73 @@ export interface Project {
   status: string;
   businessView: string;
   whyItMatters: string;
+  /** Headline points for the card and the game. */
+  highlights: string[];
   architecture: { label: string; status: ComponentStatus }[];
   technologies: string[];
   implementation: string[];
   challenges: string[];
-  diagram: 'zerotrust' | 'reliability' | 'pipeline' | 'iot';
+  diagram: 'zerotrust' | 'reliability' | 'pipeline' | 'iot' | 'platform' | 'drone' | 'delivery' | 'homelab';
+  /** Shown as a rack in the 3D tour. */
+  tour?: boolean;
   github?: string;
   docs?: string;
+  /** Extra links (demo, Play Store, website...). */
+  links?: { label: string; href: string }[];
 }
 
 const en: Project[] = [
   {
-    id: 'rcadp',
+    id: 'twc',
     number: '01',
+    title: 'Together We Can: Enterprise Platform',
+    status: 'In production at Alcove Realty · 20+ modules shipped',
+    businessView:
+      'The company’s own 50,000+ line enterprise platform. I architected and shipped more than 20 of its workflow and scoring modules, and wired it to WhatsApp, OpenAI and Anthropic.',
+    whyItMatters:
+      'This is software the whole organisation runs on every day, including the performance scoring that feeds MIS reports and appraisals.',
+    highlights: [
+      '20+ workflow and scoring modules, architected and shipped',
+      'WhatsApp, OpenAI and Anthropic APIs integrated, with AI pipelines and MCP servers',
+      'Organisation-wide performance scoring for MIS and appraisals',
+    ],
+    architecture: [
+      { label: 'Flask and Python backend', status: 'implemented' },
+      { label: 'React front end', status: 'implemented' },
+      { label: 'Go services and Google Apps Script automations', status: 'implemented' },
+      { label: 'MySQL, with optimised schemas and queries', status: 'implemented' },
+      { label: 'WhatsApp, OpenAI and Anthropic API integrations', status: 'implemented' },
+      { label: 'AI execution pipelines and MCP servers', status: 'implemented' },
+      { label: 'Performance scoring with SQL, Excel and Power BI', status: 'implemented' },
+      { label: 'Docker, Git and GitHub Actions across AWS, Azure and Google Cloud', status: 'implemented' },
+    ],
+    technologies: ['Flask', 'React', 'Python', 'Go', 'MySQL', 'Google Apps Script', 'OpenAI', 'Anthropic', 'WhatsApp API', 'MCP', 'Power BI'],
+    implementation: [
+      'Architected and shipped 20+ workflow and scoring modules on a 50,000+ line codebase',
+      'Integrated WhatsApp, OpenAI and Anthropic APIs into everyday workflows',
+      'Designed AI execution pipelines and MCP servers that connect AI models to enterprise systems',
+      'Optimised MySQL schemas and queries',
+      'Built organisation-wide employee performance scoring for MIS and appraisals',
+      'Aligned the systems with Indian data-protection law and responsible-AI principles',
+    ],
+    challenges: [],
+    diagram: 'platform',
+    tour: true,
+  },
+  {
+    id: 'rcadp',
+    number: '02',
     title: 'Resilient Cloud App Platform (RCADP)',
     status: 'Personal project · open source',
     businessView:
       'A platform that breaks a live web application on purpose (CPU, memory and network failures) and walks through detecting and recovering from each one.',
     whyItMatters:
       'Outages should be rehearsed, not improvised. RCADP turns incident response into a repeatable drill you can watch happen, which is how production stays boring.',
+    highlights: [
+      'Breaks a live app on purpose: CPU, memory and network failures',
+      'Detects each failure from live cgroup metrics',
+      'Recovers automatically in Python through the Podman API',
+    ],
     architecture: [
       { label: 'Nginx target container', status: 'lab' },
       { label: 'FastAPI control-panel container', status: 'lab' },
@@ -52,102 +103,262 @@ const en: Project[] = [
     ],
     challenges: [],
     diagram: 'reliability',
+    tour: true,
     github: '[RCADP GitHub URL]',
   },
   {
-    id: 'zero-trust',
-    number: '02',
-    title: 'Zero Trust Network Access',
-    status: 'VPN and private subnets in production at Alcove Realty; jump-host design built in my lab',
+    id: 'suryadut',
+    number: '03',
+    title: 'Suryadut: Solar Mine De-watering',
+    status: 'Smart India Hackathon 2025 · Grand Finalist · Role: Lead Ideologist',
     businessView:
-      'Nothing internal is exposed: services live on private subnets, and every admin session goes through a VPN.',
+      'A solar-powered, floating mine-dewatering platform with a magnetic piston generator, monitored and controlled remotely over LoRa.',
+    whyItMatters:
+      'Mines burn diesel to pump water out around the clock. Suryadut cuts that diesel dependency by up to 50%, on an OPEX-first, pay-as-you-go model.',
+    highlights: [
+      'Cuts diesel dependency by up to 50%',
+      'ESP32 + LoRa telemetry into Grafana for real-time monitoring and remote control',
+      'Grand Finalist, Smart India Hackathon 2025 (AICTE, Ministry of Education)',
+    ],
+    architecture: [
+      { label: 'Floating solar platform with a magnetic piston generator', status: 'lab' },
+      { label: 'ESP32 controllers with flow and level sensors', status: 'lab' },
+      { label: 'LoRa telemetry and MQTT', status: 'lab' },
+      { label: 'Grafana dashboards: monitoring and predictive maintenance', status: 'lab' },
+      { label: 'Next.js web app with remote pump control', status: 'lab' },
+      { label: 'MySQL data store', status: 'lab' },
+    ],
+    technologies: ['ESP32', 'LoRa', 'MQTT', 'Grafana', 'Next.js', 'MySQL'],
+    implementation: [
+      'Led the idea and the system concept as Lead Ideologist',
+      'ESP32 + LoRa telemetry from flow and level sensors, published over MQTT',
+      'Grafana dashboards for real-time monitoring, predictive maintenance and remote control',
+      'An OPEX-first, pay-as-you-go business model instead of a large up-front purchase',
+      'Presented at the Grand Finale at GIET University, Gunupur, in November 2025',
+    ],
+    challenges: [],
+    diagram: 'iot',
+    github: '[Suryadut GitHub URL]',
+    links: [
+      { label: 'Prototype', href: '[Suryadut prototype link]' },
+      { label: 'Demo', href: '[Suryadut demo link]' },
+    ],
+  },
+  {
+    id: 'parashurama',
+    number: '04',
+    title: 'Parashurama: Counter-Drone Trainer',
+    status: 'Smart India Hackathon 2026 · Ministry of Defence (PS SIH26247) · team Dhwanik_TH06',
+    businessView:
+      'An AI decision trainer for counter-drone operators: a coached academy for beginners, doctrine-graded drills and an enemy AI that builds drills around each trainee’s weak spots.',
+    whyItMatters:
+      'Counter-drone decisions happen in seconds. Parashurama trains them like a flight simulator, works fully offline, and gives commanders a live readiness board for their unit.',
+    highlights: [
+      'Enemy AI builds new drills around each trainee’s weaknesses',
+      'Doctrine-graded drills with expert-ghost replays',
+      'Works offline; a unit server feeds a commander readiness board',
+    ],
+    architecture: [
+      { label: 'Coached academy for beginners', status: 'lab' },
+      { label: 'Doctrine-graded drills', status: 'lab' },
+      { label: 'Expert-ghost replays', status: 'lab' },
+      { label: 'Adaptive enemy AI', status: 'lab' },
+      { label: 'Offline-first PWA', status: 'lab' },
+      { label: 'Unit server and commander readiness board', status: 'lab' },
+    ],
+    technologies: ['TypeScript', 'PWA', 'Offline-first', 'AI'],
+    implementation: [
+      'A coached academy takes beginners from zero to their first drills',
+      'Drills are graded against doctrine, with expert-ghost replays to compare against',
+      'An enemy AI generates new drills around each trainee’s weaknesses',
+      'A TypeScript PWA that works fully offline',
+      'A unit server collects results into a commander readiness board',
+    ],
+    challenges: [],
+    diagram: 'drone',
+    github: '[Parashurama GitHub URL]',
+    docs: '[Parashurama docs link]',
+  },
+  {
+    id: 'khaww',
+    number: '05',
+    title: 'Khaww: Digitising Kolkata’s Dabbawalas',
+    status: 'My startup · Android app live on Google Play',
+    businessView:
+      'Route-optimised home-food delivery built on Kolkata’s dabbawala network, with vendor management, an Android app on Google Play and a partner app for the delivery side.',
+    whyItMatters:
+      'Taking a working, people-powered network online without breaking what already works: a product with real users, not a demo.',
+    highlights: [
+      'Android app live on Google Play',
+      'Route-optimised delivery and vendor management',
+      'Node.js partner app for the delivery network',
+    ],
+    architecture: [
+      { label: 'Customer Android app (Google Play)', status: 'implemented' },
+      { label: 'Partner app (Node.js)', status: 'implemented' },
+      { label: 'Vendor management', status: 'implemented' },
+      { label: 'Route optimisation', status: 'implemented' },
+    ],
+    technologies: ['React', 'Node.js', 'Android', 'Google Play'],
+    implementation: [
+      'Customer Android app published on Google Play',
+      'A Node.js partner app for vendors and delivery partners',
+      'Route-optimised delivery planning',
+      'Vendor management for home kitchens',
+    ],
+    challenges: [],
+    diagram: 'delivery',
+    links: [
+      { label: 'Google Play', href: '[Khaww Play Store link]' },
+      { label: 'Website', href: '[Khaww website]' },
+      { label: 'Partner app', href: '[Khaww partner app link]' },
+    ],
+  },
+  {
+    id: 'zero-trust',
+    number: '06',
+    title: 'Zero Trust Network Access',
+    status: 'VPN, PEM-key access and private subnets in production at Alcove Realty; jump-host design built in my lab',
+    businessView:
+      'Nothing internal is exposed: services live on private subnets, logins use PEM keys instead of passwords, and every admin session goes through a VPN.',
     whyItMatters:
       'Most breaches spread sideways from a single foothold. Segmenting the network and forcing access through a VPN shrinks what an attacker can ever reach.',
+    highlights: [
+      'VPN and private subnets in production',
+      'PEM-key authentication, no password logins',
+      'Controlled exposure: only what must be public is public',
+    ],
     architecture: [
       { label: 'VPN and private subnets (Alcove Realty)', status: 'implemented' },
+      { label: 'PEM-key authentication', status: 'implemented' },
       { label: 'Caddy reverse proxy for internal services', status: 'implemented' },
       { label: 'WireGuard VPN gateway on a separate host', status: 'lab' },
       { label: 'Dedicated jump server', status: 'lab' },
       { label: 'SSH restricted to the jump server', status: 'lab' },
       { label: 'Default-deny firewall', status: 'lab' },
-      { label: 'Database reachable only from the app server', status: 'lab' },
     ],
-    technologies: ['VPN', 'Private subnets', 'Caddy', 'WireGuard', 'OpenSSH', 'firewalld', 'RHEL'],
+    technologies: ['VPN', 'PEM keys', 'Private subnets', 'Caddy', 'WireGuard', 'OpenSSH', 'firewalld'],
     implementation: [
       'Internal services moved onto private subnets behind a VPN (in production)',
+      'Server access hardened with PEM-key authentication and controlled exposure (in production)',
       'A Caddy reverse proxy routes traffic securely to internal services (in production)',
       'Lab: a separate VPN gateway, with a jump server as the only SSH entry point',
-      'Lab: app and database servers accept SSH only from the jump server, and the database only from the app',
     ],
     challenges: [],
     diagram: 'zerotrust',
   },
   {
     id: 'deploy-automation',
-    number: '03',
-    title: 'Deployment Automation',
-    status: 'Container registry and AWS failover in production; full pipeline in my lab',
+    number: '07',
+    title: 'Deployment Automation & Recovery as Code',
+    status: 'CI/CD, Terraform/Ansible recovery and AWS failover in production',
     businessView:
-      'Deployments that are consistent, repeatable and easy to roll back, so releasing is routine instead of risky.',
+      'CI/CD pipelines that ship without downtime, and an infrastructure that can be rebuilt from code with Terraform, Ansible and Python, targeting a 15-minute recovery window.',
     whyItMatters:
-      'Manual deployments are slow and error-prone. A pipeline with health checks and a rollback path takes the fear out of shipping.',
+      'Manual deployments and hand-built servers are slow and risky. When the whole estate is code, releasing is routine and recovery is a command, not a weekend.',
+    highlights: [
+      'Recovery rebuilt as code, targeting a 15-minute window',
+      'CI/CD pipelines that minimise downtime and protect production',
+      'Container images through Amazon ECR; failover on AWS',
+    ],
     architecture: [
-      { label: 'Git version control', status: 'implemented' },
+      { label: 'Terraform infrastructure on AWS EC2', status: 'implemented' },
+      { label: 'Ansible configuration and Python automation', status: 'implemented' },
+      { label: 'CI/CD with GitHub Actions', status: 'implemented' },
       { label: 'Amazon ECR for container images', status: 'implemented' },
       { label: 'Failover server and load balancer on AWS', status: 'implemented' },
-      { label: 'Jenkins build pipeline', status: 'lab' },
-      { label: 'Container deployment with health checks', status: 'lab' },
-      { label: 'Blue-green deployment', status: 'proposed' },
-      { label: 'Automated rollback', status: 'proposed' },
+      { label: 'Jenkins pipeline with health checks', status: 'lab' },
+      { label: 'Blue-green deployment and automated rollback', status: 'proposed' },
     ],
-    technologies: ['Git', 'Docker', 'Amazon ECR', 'AWS EC2', 'Jenkins', 'Nginx'],
+    technologies: ['Terraform', 'Ansible', 'Python', 'GitHub Actions', 'Docker', 'Amazon ECR', 'AWS EC2', 'Jenkins'],
     implementation: [
-      'Containerised applications ship through Amazon ECR (in production)',
-      'A failover server and load balancer keep them up on AWS (in production)',
-      'Jenkins builds, tags and health-checks images; this website’s own Jenkinsfile does exactly this',
+      'Rebuilt infrastructure recovery with Terraform, Ansible and Python, targeting a 15-minute recovery window (in production)',
+      'CI/CD pipelines that minimise downtime and protect production (in production)',
+      'Containerised applications ship through Amazon ECR, with a failover server and load balancer on AWS (in production)',
+      'This website’s own Jenkinsfile builds, tags and health-checks its image',
       'Blue-green releases and automated rollback are designed, not yet in production',
     ],
     challenges: [],
     diagram: 'pipeline',
+    tour: true,
   },
   {
-    id: 'suryadut',
-    number: '04',
-    title: 'Suryadut: Solar De-watering System',
-    status: 'Smart India Hackathon 2025 · National finalist · Role: IoT Systems Engineer',
+    id: 'homelab',
+    number: '08',
+    title: 'Home Lab: Self-hosted Infrastructure',
+    status: 'Running at home · always growing',
     businessView:
-      'An IoT system for solar-powered de-watering in mines: field sensors and hardware modules feed a live web dashboard for monitoring and remote control.',
+      'My own private cloud: a Jellyfin media server and Nextcloud file storage, self-hosted on Linux with Docker and reachable remotely.',
     whyItMatters:
-      'Built with a team under hackathon pressure and taken all the way to the national finals of Smart India Hackathon 2025.',
-    architecture: [
-      { label: 'IoT sensors and hardware modules', status: 'lab' },
-      { label: 'Central control system', status: 'lab' },
-      { label: 'Live web dashboard (JavaScript)', status: 'lab' },
-      { label: 'Remote control of the pumps', status: 'lab' },
-      { label: 'Security measures and safety guardrails', status: 'lab' },
+      'Where I try things before they go anywhere near production. Next up: virtualisation, monitoring and backups.',
+    highlights: [
+      'Private Jellyfin media server and Nextcloud cloud',
+      'Self-hosted on Linux with Docker, with remote access',
+      'Next: virtualisation, monitoring and backups',
     ],
-    technologies: ['IoT sensors', 'Hardware modules', 'JavaScript', 'Web dashboard'],
+    architecture: [
+      { label: 'Linux host with Docker', status: 'lab' },
+      { label: 'Jellyfin media server', status: 'lab' },
+      { label: 'Nextcloud private cloud', status: 'lab' },
+      { label: 'Secure remote access', status: 'lab' },
+      { label: 'Virtualisation, monitoring and backups', status: 'proposed' },
+    ],
+    technologies: ['Linux', 'Docker', 'Jellyfin', 'Nextcloud'],
     implementation: [
-      'Integrated IoT hardware modules with a centralised system',
-      'Built a JavaScript web dashboard for live monitoring and remote control',
-      'Added efficiency optimisations, security measures and safety guardrails for field use',
-      'Shaped the system design, development and the final demonstration',
+      'Jellyfin and Nextcloud run as containers on a Linux host',
+      'Remote access to both from anywhere',
+      'Next: virtualisation, monitoring and backups',
     ],
     challenges: [],
-    diagram: 'iot',
-    github: '[Suryadut project link]',
+    diagram: 'homelab',
   },
 ];
 
 const de: Project[] = [
   {
     ...en[0],
-    title: 'Resilient Cloud App Platform (RCADP)',
+    title: 'Together We Can: Unternehmensplattform',
+    status: 'Produktiv bei Alcove Realty · über 20 Module ausgeliefert',
+    businessView:
+      'Die eigene Unternehmensplattform mit über 50.000 Codezeilen. Ich habe mehr als 20 ihrer Workflow- und Scoring-Module entworfen und ausgeliefert und sie an WhatsApp, OpenAI und Anthropic angebunden.',
+    whyItMatters:
+      'Mit dieser Software arbeitet das gesamte Unternehmen jeden Tag, einschließlich des Leistungs-Scorings für MIS-Berichte und Mitarbeitergespräche.',
+    highlights: [
+      'Über 20 Workflow- und Scoring-Module entworfen und ausgeliefert',
+      'WhatsApp-, OpenAI- und Anthropic-APIs integriert, mit KI-Pipelines und MCP-Servern',
+      'Unternehmensweites Leistungs-Scoring für MIS und Beurteilungen',
+    ],
+    architecture: [
+      { label: 'Backend mit Flask und Python', status: 'implemented' },
+      { label: 'Frontend mit React', status: 'implemented' },
+      { label: 'Go-Services und Google-Apps-Script-Automatisierungen', status: 'implemented' },
+      { label: 'MySQL mit optimierten Schemas und Abfragen', status: 'implemented' },
+      { label: 'Integration von WhatsApp, OpenAI und Anthropic', status: 'implemented' },
+      { label: 'KI-Ausführungspipelines und MCP-Server', status: 'implemented' },
+      { label: 'Leistungs-Scoring mit SQL, Excel und Power BI', status: 'implemented' },
+      { label: 'Docker, Git und GitHub Actions auf AWS, Azure und Google Cloud', status: 'implemented' },
+    ],
+    implementation: [
+      'Über 20 Workflow- und Scoring-Module in einer Codebasis mit über 50.000 Zeilen entworfen und ausgeliefert',
+      'WhatsApp-, OpenAI- und Anthropic-APIs in alltägliche Abläufe integriert',
+      'KI-Ausführungspipelines und MCP-Server entworfen, die KI-Modelle mit Unternehmenssystemen verbinden',
+      'MySQL-Schemas und -Abfragen optimiert',
+      'Unternehmensweites Leistungs-Scoring für MIS und Mitarbeiterbeurteilungen gebaut',
+      'Systeme an indischem Datenschutzrecht und Grundsätzen verantwortungsvoller KI ausgerichtet',
+    ],
+  },
+  {
+    ...en[1],
     status: 'Eigenes Projekt · Open Source',
     businessView:
       'Eine Plattform, die eine laufende Webanwendung absichtlich lahmlegt (CPU-, Speicher- und Netzwerkausfälle) und Schritt für Schritt zeigt, wie man jeden Ausfall erkennt und behebt.',
     whyItMatters:
       'Ausfälle sollte man üben, nicht improvisieren. RCADP macht Incident Response zu einer wiederholbaren Übung, die man live verfolgen kann. So bleiben Produktivsysteme langweilig.',
+    highlights: [
+      'Legt eine laufende App absichtlich lahm: CPU-, Speicher- und Netzwerkausfälle',
+      'Erkennt jeden Ausfall anhand von Live-Metriken aus cgroups',
+      'Stellt automatisch mit Python über die Podman-API wieder her',
+    ],
     architecture: [
       { label: 'Nginx-Zielcontainer', status: 'lab' },
       { label: 'FastAPI-Steuercontainer', status: 'lab' },
@@ -166,77 +377,187 @@ const de: Project[] = [
     ],
   },
   {
-    ...en[1],
-    title: 'Zero-Trust-Netzwerkzugang',
-    status: 'VPN und private Subnetze im Produktivbetrieb bei Alcove Realty; Jump-Host-Design im eigenen Labor',
+    ...en[2],
+    title: 'Suryadut: Solare Grubenentwässerung',
+    status: 'Smart India Hackathon 2025 · Grand Finalist · Rolle: Lead Ideologist',
     businessView:
-      'Nichts Internes ist offen erreichbar: Dienste liegen in privaten Subnetzen, und jede Admin-Sitzung läuft über ein VPN.',
+      'Eine solarbetriebene, schwimmende Plattform zur Grubenentwässerung mit magnetischem Kolbengenerator, ferngesteuert und überwacht per LoRa.',
+    whyItMatters:
+      'Bergwerke verbrennen rund um die Uhr Diesel, um Wasser abzupumpen. Suryadut senkt diese Dieselabhängigkeit um bis zu 50 %, mit einem OPEX-orientierten Pay-as-you-go-Modell.',
+    highlights: [
+      'Senkt die Dieselabhängigkeit um bis zu 50 %',
+      'ESP32- und LoRa-Telemetrie in Grafana: Echtzeit-Überwachung und Fernsteuerung',
+      'Grand Finalist, Smart India Hackathon 2025 (AICTE, Bildungsministerium)',
+    ],
+    architecture: [
+      { label: 'Schwimmende Solarplattform mit magnetischem Kolbengenerator', status: 'lab' },
+      { label: 'ESP32-Steuerungen mit Durchfluss- und Füllstandssensoren', status: 'lab' },
+      { label: 'LoRa-Telemetrie und MQTT', status: 'lab' },
+      { label: 'Grafana: Überwachung und vorausschauende Wartung', status: 'lab' },
+      { label: 'Next.js-Web-App mit Pumpen-Fernsteuerung', status: 'lab' },
+      { label: 'MySQL-Datenspeicher', status: 'lab' },
+    ],
+    implementation: [
+      'Idee und Systemkonzept als Lead Ideologist verantwortet',
+      'ESP32- und LoRa-Telemetrie von Durchfluss- und Füllstandssensoren, veröffentlicht über MQTT',
+      'Grafana-Dashboards für Echtzeit-Überwachung, vorausschauende Wartung und Fernsteuerung',
+      'Ein OPEX-orientiertes Pay-as-you-go-Geschäftsmodell statt einer hohen Anfangsinvestition',
+      'Präsentiert im Grand Finale an der GIET University, Gunupur, im November 2025',
+    ],
+    links: [
+      { label: 'Prototyp', href: '[Suryadut prototype link]' },
+      { label: 'Demo', href: '[Suryadut demo link]' },
+    ],
+  },
+  {
+    ...en[3],
+    title: 'Parashurama: Trainer für Drohnenabwehr',
+    status: 'Smart India Hackathon 2026 · Verteidigungsministerium (PS SIH26247) · Team Dhwanik_TH06',
+    businessView:
+      'Ein KI-Entscheidungstrainer für Drohnenabwehr: eine betreute Akademie für Einsteiger, nach Doktrin bewertete Übungen und eine gegnerische KI, die Übungen gezielt um die Schwächen jedes Trainees herum baut.',
+    whyItMatters:
+      'Entscheidungen in der Drohnenabwehr fallen in Sekunden. Parashurama trainiert sie wie ein Flugsimulator, funktioniert komplett offline und gibt Kommandeuren eine Live-Übersicht über die Einsatzbereitschaft ihrer Einheit.',
+    highlights: [
+      'Gegnerische KI baut neue Übungen um die Schwächen jedes Trainees',
+      'Nach Doktrin bewertete Übungen mit Experten-Replays',
+      'Funktioniert offline; ein Einheitsserver speist ein Bereitschafts-Board für Kommandeure',
+    ],
+    architecture: [
+      { label: 'Betreute Akademie für Einsteiger', status: 'lab' },
+      { label: 'Nach Doktrin bewertete Übungen', status: 'lab' },
+      { label: 'Experten-Replays (Ghosts)', status: 'lab' },
+      { label: 'Adaptive gegnerische KI', status: 'lab' },
+      { label: 'Offline-fähige PWA', status: 'lab' },
+      { label: 'Einheitsserver und Bereitschafts-Board', status: 'lab' },
+    ],
+    technologies: ['TypeScript', 'PWA', 'Offline-first', 'KI'],
+    implementation: [
+      'Eine betreute Akademie führt Einsteiger bis zu ihren ersten Übungen',
+      'Übungen werden nach Doktrin bewertet, mit Experten-Replays zum Vergleich',
+      'Eine gegnerische KI erzeugt neue Übungen rund um die Schwächen jedes Trainees',
+      'Eine TypeScript-PWA, die komplett offline funktioniert',
+      'Ein Einheitsserver sammelt die Ergebnisse in einem Bereitschafts-Board für Kommandeure',
+    ],
+  },
+  {
+    ...en[4],
+    title: 'Khaww: Kolkatas Dabbawalas digital',
+    status: 'Mein Startup · Android-App live bei Google Play',
+    businessView:
+      'Routenoptimierte Lieferung von Hausmannskost über Kolkatas Dabbawala-Netzwerk, mit Anbieterverwaltung, einer Android-App bei Google Play und einer Partner-App für die Lieferseite.',
+    whyItMatters:
+      'Ein funktionierendes, von Menschen getragenes Netzwerk digitalisieren, ohne zu zerstören, was schon funktioniert: ein Produkt mit echten Nutzern, keine Demo.',
+    highlights: [
+      'Android-App live bei Google Play',
+      'Routenoptimierte Lieferung und Anbieterverwaltung',
+      'Partner-App mit Node.js für das Liefernetz',
+    ],
+    architecture: [
+      { label: 'Android-App für Kunden (Google Play)', status: 'implemented' },
+      { label: 'Partner-App (Node.js)', status: 'implemented' },
+      { label: 'Anbieterverwaltung', status: 'implemented' },
+      { label: 'Routenoptimierung', status: 'implemented' },
+    ],
+    implementation: [
+      'Android-App für Kunden bei Google Play veröffentlicht',
+      'Eine Node.js-Partner-App für Anbieter und Lieferpartner',
+      'Routenoptimierte Lieferplanung',
+      'Anbieterverwaltung für Heimküchen',
+    ],
+    links: [
+      { label: 'Google Play', href: '[Khaww Play Store link]' },
+      { label: 'Website', href: '[Khaww website]' },
+      { label: 'Partner-App', href: '[Khaww partner app link]' },
+    ],
+  },
+  {
+    ...en[5],
+    title: 'Zero-Trust-Netzwerkzugang',
+    status: 'VPN, PEM-Schlüssel und private Subnetze produktiv bei Alcove Realty; Jump-Host-Design im eigenen Labor',
+    businessView:
+      'Nichts Internes ist offen erreichbar: Dienste liegen in privaten Subnetzen, Anmeldungen laufen über PEM-Schlüssel statt Passwörter, und jede Admin-Sitzung geht über ein VPN.',
     whyItMatters:
       'Die meisten Angriffe breiten sich von einem einzigen Einstiegspunkt seitlich aus. Netzwerksegmentierung und VPN-Pflicht begrenzen, was ein Angreifer überhaupt erreichen kann.',
+    highlights: [
+      'VPN und private Subnetze im Produktivbetrieb',
+      'Anmeldung per PEM-Schlüssel, keine Passwort-Logins',
+      'Kontrollierte Angriffsfläche: öffentlich ist nur, was öffentlich sein muss',
+    ],
     architecture: [
       { label: 'VPN und private Subnetze (Alcove Realty)', status: 'implemented' },
+      { label: 'Authentifizierung per PEM-Schlüssel', status: 'implemented' },
       { label: 'Caddy-Reverse-Proxy für interne Dienste', status: 'implemented' },
       { label: 'WireGuard-VPN-Gateway auf eigenem Host', status: 'lab' },
       { label: 'Eigener Jump-Server', status: 'lab' },
       { label: 'SSH nur über den Jump-Server', status: 'lab' },
       { label: 'Firewall mit Default-Deny', status: 'lab' },
-      { label: 'Datenbank nur vom App-Server erreichbar', status: 'lab' },
     ],
-    technologies: ['VPN', 'Private Subnetze', 'Caddy', 'WireGuard', 'OpenSSH', 'firewalld', 'RHEL'],
+    technologies: ['VPN', 'PEM-Schlüssel', 'Private Subnetze', 'Caddy', 'WireGuard', 'OpenSSH', 'firewalld'],
     implementation: [
       'Interne Dienste in private Subnetze hinter ein VPN verlegt (produktiv)',
+      'Serverzugang mit PEM-Schlüsseln und kontrollierter Erreichbarkeit gehärtet (produktiv)',
       'Ein Caddy-Reverse-Proxy leitet Datenverkehr sicher an interne Dienste (produktiv)',
       'Labor: eigenes VPN-Gateway, ein Jump-Server als einziger SSH-Zugang',
-      'Labor: App- und Datenbankserver akzeptieren SSH nur vom Jump-Server, die Datenbank nur Verbindungen von der App',
     ],
   },
   {
-    ...en[2],
-    title: 'Deployment-Automatisierung',
-    status: 'Container-Registry und AWS-Failover im Produktivbetrieb; vollständige Pipeline im eigenen Labor',
+    ...en[6],
+    title: 'Deployment-Automatisierung & Recovery as Code',
+    status: 'CI/CD, Wiederherstellung mit Terraform/Ansible und AWS-Failover im Produktivbetrieb',
     businessView:
-      'Deployments, die einheitlich, wiederholbar und leicht rückgängig zu machen sind, damit ein Release Routine ist und kein Risiko.',
+      'CI/CD-Pipelines, die ohne Ausfall ausliefern, und eine Infrastruktur, die sich mit Terraform, Ansible und Python aus Code neu aufbauen lässt, mit einem Wiederherstellungsziel von 15 Minuten.',
     whyItMatters:
-      'Manuelle Deployments sind langsam und fehleranfällig. Eine Pipeline mit Health Checks und Rollback nimmt dem Ausliefern den Schrecken.',
+      'Manuelle Deployments und von Hand gebaute Server sind langsam und riskant. Wenn die gesamte Infrastruktur Code ist, wird ein Release Routine und eine Wiederherstellung ein Befehl statt eines Wochenendes.',
+    highlights: [
+      'Wiederherstellung als Code neu aufgebaut, Ziel: 15 Minuten',
+      'CI/CD-Pipelines, die Ausfälle minimieren und die Produktion schützen',
+      'Container-Images über Amazon ECR; Failover auf AWS',
+    ],
     architecture: [
-      { label: 'Versionskontrolle mit Git', status: 'implemented' },
+      { label: 'Terraform-Infrastruktur auf AWS EC2', status: 'implemented' },
+      { label: 'Konfiguration mit Ansible, Automatisierung mit Python', status: 'implemented' },
+      { label: 'CI/CD mit GitHub Actions', status: 'implemented' },
       { label: 'Amazon ECR für Container-Images', status: 'implemented' },
       { label: 'Failover-Server und Load Balancer auf AWS', status: 'implemented' },
-      { label: 'Jenkins-Build-Pipeline', status: 'lab' },
-      { label: 'Container-Deployment mit Health Checks', status: 'lab' },
-      { label: 'Blue-Green-Deployment', status: 'proposed' },
-      { label: 'Automatischer Rollback', status: 'proposed' },
+      { label: 'Jenkins-Pipeline mit Health Checks', status: 'lab' },
+      { label: 'Blue-Green-Deployment und automatischer Rollback', status: 'proposed' },
     ],
     implementation: [
-      'Container-Anwendungen werden über Amazon ECR ausgeliefert (produktiv)',
-      'Ein Failover-Server und ein Load Balancer halten sie auf AWS verfügbar (produktiv)',
-      'Jenkins baut, taggt und prüft Images; das Jenkinsfile dieser Website macht genau das',
+      'Wiederherstellung der Infrastruktur mit Terraform, Ansible und Python neu aufgebaut, Ziel: 15 Minuten (produktiv)',
+      'CI/CD-Pipelines, die Ausfälle minimieren und die Produktion schützen (produktiv)',
+      'Container-Anwendungen über Amazon ECR, mit Failover-Server und Load Balancer auf AWS (produktiv)',
+      'Das Jenkinsfile dieser Website baut, taggt und prüft ihr eigenes Image',
       'Blue-Green-Releases und automatischer Rollback sind entworfen, aber noch nicht produktiv',
     ],
   },
   {
-    ...en[3],
-    title: 'Suryadut: Solarbetriebene Entwässerung',
-    status: 'Smart India Hackathon 2025 · Nationaler Finalist · Rolle: IoT Systems Engineer',
+    ...en[7],
+    title: 'Home Lab: Selbst gehostete Infrastruktur',
+    status: 'Läuft zu Hause · wächst ständig',
     businessView:
-      'Ein IoT-System für die solarbetriebene Entwässerung in Bergwerken: Sensoren und Hardwaremodule im Feld liefern Daten an ein Live-Dashboard zur Überwachung und Fernsteuerung.',
+      'Meine eigene private Cloud: ein Jellyfin-Medienserver und Nextcloud-Dateispeicher, selbst gehostet auf Linux mit Docker und von unterwegs erreichbar.',
     whyItMatters:
-      'Im Team unter Hackathon-Druck gebaut und bis ins nationale Finale des Smart India Hackathon 2025 gebracht.',
-    architecture: [
-      { label: 'IoT-Sensoren und Hardwaremodule', status: 'lab' },
-      { label: 'Zentrales Steuersystem', status: 'lab' },
-      { label: 'Live-Web-Dashboard (JavaScript)', status: 'lab' },
-      { label: 'Fernsteuerung der Pumpen', status: 'lab' },
-      { label: 'Sicherheitsmaßnahmen und Schutzgrenzen', status: 'lab' },
+      'Hier probiere ich Dinge aus, bevor sie in die Nähe von Produktivsystemen kommen. Als Nächstes: Virtualisierung, Monitoring und Backups.',
+    highlights: [
+      'Privater Jellyfin-Medienserver und Nextcloud-Cloud',
+      'Selbst gehostet auf Linux mit Docker, mit Fernzugriff',
+      'Als Nächstes: Virtualisierung, Monitoring und Backups',
     ],
-    technologies: ['IoT-Sensoren', 'Hardwaremodule', 'JavaScript', 'Web-Dashboard'],
+    architecture: [
+      { label: 'Linux-Host mit Docker', status: 'lab' },
+      { label: 'Jellyfin-Medienserver', status: 'lab' },
+      { label: 'Nextcloud als private Cloud', status: 'lab' },
+      { label: 'Sicherer Fernzugriff', status: 'lab' },
+      { label: 'Virtualisierung, Monitoring und Backups', status: 'proposed' },
+    ],
     implementation: [
-      'IoT-Hardwaremodule in ein zentrales System integriert',
-      'Ein JavaScript-Dashboard für Live-Überwachung und Fernsteuerung gebaut',
-      'Effizienzoptimierungen, Sicherheitsmaßnahmen und Schutzgrenzen für den Feldeinsatz umgesetzt',
-      'Systemdesign, Entwicklung und die Abschlusspräsentation mitgestaltet',
+      'Jellyfin und Nextcloud laufen als Container auf einem Linux-Host',
+      'Fernzugriff auf beide von überall',
+      'Als Nächstes: Virtualisierung, Monitoring und Backups',
     ],
   },
 ];
 
 export const projects = L(en, de);
+/** The three projects shown as racks in the 3D tour. */
+export const tourProjects = projects.filter(p => p.tour).slice(0, 3);

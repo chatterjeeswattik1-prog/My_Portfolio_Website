@@ -19,19 +19,24 @@ const en = {
   shortName: 'Swattik',
   initials: 'SC',
   headline: 'DevOps & Cloud Engineer',
-  subHeadline: 'Linux | AWS | Python Automation | Backend APIs | Reliability',
+  subHeadline: 'Linux | AWS | Terraform & Ansible | Python | AI Integration | Reliability',
   /** The big hero statement: two lines, the second in the accent gradient. */
   heroLine: ['Zero downtime.', 'Zero drama.'],
   heroSub:
-    'I’m the DevOps engineer who moved a company’s entire system from Windows Server to Linux in a single day without a second of downtime, and has kept it running ever since. RHCSA-certified, running AWS in production, and I automate everything else in Python.',
+    'I’m the DevOps engineer who moved a company’s entire system from Windows Server to Linux in a single day without a second of downtime, and has kept it running ever since. RHCSA with a perfect 300/300, recovery rebuilt as code with Terraform and Ansible, and AI wired into the business, which earned me the company’s Core Team AI Award.',
   availability: 'Open to DevOps, Cloud & Python backend roles',
-  tagline: 'Zero downtime to date. Zero data lost. One-day migrations. That’s the standard I hold production to.',
+  tagline: 'Zero downtime to date. Zero data lost. A perfect 300/300 RHCSA. That’s the standard I hold production to.',
   intro:
-    'Computer Science undergraduate (graduating 2027) who already runs production. As DevOps Administrator at Alcove Realty I own the company’s infrastructure end to end, from AWS and Linux to security and recovery. I also build backend services and REST APIs in Python with FastAPI.',
+    'Computer Science undergraduate (graduating 2027) who already runs production. As DevOps Administrator at Alcove Realty I own the company’s infrastructure end to end, from AWS and Linux to security and recovery, and I build the AI pipelines and MCP servers that connect AI models to the business. Outside work I founded a startup, reached the Grand Finale of Smart India Hackathon 2025 and run my own home lab.',
   valueProposition:
     'I build, secure and automate the infrastructure business applications run on, and I recover it calmly when something breaks.',
   focus: 'Focused on Linux infrastructure, AWS, Python automation and backend engineering.',
-  achievements: ['Smart India Hackathon 2025 · National finalist (hardware category)'],
+  achievements: [
+    'RHCSA · perfect score, 300/300',
+    'Core Team AI Award · Alcove Realty, 2026',
+    'Smart India Hackathon 2025 · Grand Finalist (AICTE, Ministry of Education) · Suryadut',
+    'Startup incubated at an INR 40 lakh valuation · InCubES 2025 Investor Summit',
+  ],
   /** Spoken languages, shown with the certification. */
   languages: [
     { name: 'English', native: 'English' },
@@ -43,8 +48,10 @@ const en = {
     { title: 'Design for the bad night', text: 'Failover, load balancing, point-in-time recovery and a rollback path, so a failure becomes a log line instead of an incident.' },
   ],
   interests: [
+    'Connecting AI models to real business systems (MCP)',
     'Python development and backend engineering',
-    'REST APIs with FastAPI',
+    'Self-hosting and home-lab infrastructure',
+    'Building products as a founder',
     'Linux automation with Python',
     'Cloud infrastructure and DevOps',
     'Open-source contributions',
@@ -57,9 +64,10 @@ const en = {
     { title: 'Higher Secondary (XII)', place: 'Hariyana Vidya Mandir, Salt Lake', period: '' },
   ],
   objectives: [
-    { text: 'Earn RHCSA', done: true },
+    { text: 'Earn RHCSA, with a perfect 300/300', done: true },
     { text: 'Run production infrastructure in a DevOps role', done: true },
-    { text: 'Smart India Hackathon national finals', done: true },
+    { text: 'Smart India Hackathon 2025 Grand Finale', done: true },
+    { text: 'Launch a startup', done: true },
     { text: 'Graduate B.Tech CSE (2027)', done: false },
   ],
   links: { ...links, location: 'Kolkata, India' },
@@ -68,18 +76,23 @@ const en = {
 const de: typeof en = {
   ...en,
   headline: 'DevOps- & Cloud-Engineer',
-  subHeadline: 'Linux | AWS | Automatisierung mit Python | Backend-APIs | Zuverlässigkeit',
+  subHeadline: 'Linux | AWS | Terraform & Ansible | Python | KI-Integration | Zuverlässigkeit',
   heroLine: ['Null Ausfallzeit.', 'Null Drama.'],
   heroSub:
-    'Ich bin der DevOps-Engineer, der das gesamte System eines Unternehmens an einem einzigen Tag von Windows Server auf Linux umgezogen hat, ohne eine Sekunde Ausfallzeit, und es seitdem stabil betreibt. RHCSA-zertifiziert, AWS im Produktivbetrieb, und alles andere automatisiere ich mit Python.',
+    'Ich bin der DevOps-Engineer, der das gesamte System eines Unternehmens an einem einzigen Tag von Windows Server auf Linux umgezogen hat, ohne eine Sekunde Ausfallzeit, und es seitdem stabil betreibt. RHCSA mit perfekten 300/300 Punkten, Wiederherstellung als Code mit Terraform und Ansible, und KI in den Geschäftsabläufen, wofür ich den Core Team AI Award des Unternehmens erhalten habe.',
   availability: 'Offen für Rollen in DevOps, Cloud & Python-Backend',
-  tagline: 'Bisher null Ausfallzeit. Null Datenverlust. Migrationen an einem Tag. Das ist mein Standard für Produktivsysteme.',
+  tagline: 'Bisher null Ausfallzeit. Null Datenverlust. RHCSA mit perfekten 300/300. Das ist mein Standard für Produktivsysteme.',
   intro:
-    'Informatikstudent (Abschluss 2027), der bereits Produktivsysteme verantwortet. Als DevOps Administrator bei Alcove Realty betreue ich die gesamte Infrastruktur des Unternehmens, von AWS und Linux bis zu Sicherheit und Wiederherstellung. Außerdem entwickle ich Backend-Services und REST-APIs mit Python und FastAPI.',
+    'Informatikstudent (Abschluss 2027), der bereits Produktivsysteme verantwortet. Als DevOps Administrator bei Alcove Realty betreue ich die gesamte Infrastruktur des Unternehmens, von AWS und Linux bis zu Sicherheit und Wiederherstellung, und baue die KI-Pipelines und MCP-Server, die KI-Modelle mit dem Geschäft verbinden. Außerdem habe ich ein Startup gegründet, das Grand Finale des Smart India Hackathon 2025 erreicht und betreibe mein eigenes Home Lab.',
   valueProposition:
     'Ich baue, sichere und automatisiere die Infrastruktur, auf der Geschäftsanwendungen laufen, und stelle sie ruhig wieder her, wenn etwas ausfällt.',
   focus: 'Schwerpunkte: Linux-Infrastruktur, AWS, Automatisierung mit Python und Backend-Entwicklung.',
-  achievements: ['Smart India Hackathon 2025 · Nationaler Finalist (Kategorie Hardware)'],
+  achievements: [
+    'RHCSA · perfekte Punktzahl, 300/300',
+    'Core Team AI Award · Alcove Realty, 2026',
+    'Smart India Hackathon 2025 · Grand Finalist (AICTE, Bildungsministerium) · Suryadut',
+    'Startup mit einer Bewertung von 40 Lakh INR inkubiert · InCubES 2025 Investor Summit',
+  ],
   languages: [
     { name: 'Englisch', native: 'English' },
     { name: 'Deutsch', native: 'Deutsch' },
@@ -90,8 +103,10 @@ const de: typeof en = {
     { title: 'Für die schlechte Nacht planen', text: 'Failover, Load Balancing, Point-in-Time-Recovery und ein Rollback-Pfad, damit ein Ausfall eine Logzeile bleibt und kein Vorfall wird.' },
   ],
   interests: [
+    'KI-Modelle mit echten Geschäftssystemen verbinden (MCP)',
     'Python-Entwicklung und Backend-Engineering',
-    'REST-APIs mit FastAPI',
+    'Self-Hosting und Home-Lab-Infrastruktur',
+    'Produkte als Gründer aufbauen',
     'Linux-Automatisierung mit Python',
     'Cloud-Infrastruktur und DevOps',
     'Open-Source-Beiträge',
@@ -104,9 +119,10 @@ const de: typeof en = {
     { title: 'Higher Secondary (Klasse XII)', place: 'Hariyana Vidya Mandir, Salt Lake', period: '' },
   ],
   objectives: [
-    { text: 'RHCSA erworben', done: true },
+    { text: 'RHCSA erworben, mit perfekten 300/300', done: true },
     { text: 'Produktive Infrastruktur in einer DevOps-Rolle verantworten', done: true },
-    { text: 'Finale des Smart India Hackathon', done: true },
+    { text: 'Grand Finale des Smart India Hackathon 2025', done: true },
+    { text: 'Ein Startup gründen', done: true },
     { text: 'B.Tech-Abschluss in Informatik (2027)', done: false },
   ],
   links: { ...links, location: 'Kolkata, Indien' },

@@ -2,7 +2,7 @@ import * as THREE from 'three';
 import * as CANNON from 'cannon-es';
 import { RoundedBoxGeometry } from 'three/examples/jsm/geometries/RoundedBoxGeometry.js';
 import { profile } from '../content/profile';
-import { projects as allProjects } from '../content/projects';
+import { tourProjects } from '../content/projects';
 import { experience } from '../content/experience';
 import { certifications } from '../content/certifications';
 import { levelLabel } from '../content/skills';
@@ -42,8 +42,8 @@ const SLOT_X = Array.from({ length: 8 }, (_, i) => 5.3 + i * 2.44);   // per sid
 const SPAWN = { x: 0, z: 22 };
 
 const job = (i: number) => experience[i];
-/** The hall has three project racks: the first three projects. */
-const projects = allProjects.slice(0, 3);
+/** The hall has three project racks: the projects marked `tour`. */
+const projects = tourProjects;
 
 /** Stations in the hall. Ids match src/data/catalog.ts and the mission in mission.ts. */
 function zoneList(): Zone[] {

@@ -4,7 +4,7 @@ import { profile } from '../content/profile';
 import { experience } from '../content/experience';
 import { projects } from '../content/projects';
 import { skills, type Level } from '../content/skills';
-import { certifications } from '../content/certifications';
+import { certifications, rhcsaPitch } from '../content/certifications';
 import { real, realList, realLink } from '../lib/content';
 import { usePagePolish } from '../lib/fx';
 import { L } from '../i18n';
@@ -16,7 +16,7 @@ import LangSwitch from '../components/LangSwitch';
 import Unit, { Leds, Tape } from '../components/rack/Unit';
 import { Lcd, Bays, Vent, Handle, Power, Screws } from '../components/rack/Hardware';
 import { CvLink, ExtLink, CV_READY, T } from '../components/Links';
-import { IconCube, IconMail, IconLinkedin, IconGithub, IconArrow, IconDownload, IconCheck, IconMenu, IconClose } from '../components/Icons';
+import { IconCube, IconMail, IconLinkedin, IconGithub, IconArrow, IconDownload, IconCheck, IconMenu, IconClose, IconStar } from '../components/Icons';
 
 interface Props {
   profileId: ProfileId;
@@ -30,7 +30,7 @@ const GROUPS: Record<SectionKey, { title: string; note: string }> = {
   experience: { title: L('Experience', 'Erfahrung'), note: L('Where I’ve made an impact', 'Wo ich etwas bewegt habe') },
   projects: { title: L('Projects', 'Projekte'), note: L('Things I’ve designed and built', 'Was ich entworfen und gebaut habe') },
   skills: { title: L('Skills', 'Skills'), note: L('What I work with, and where I’ve used it', 'Womit ich arbeite und wo ich es eingesetzt habe') },
-  certs: { title: L('Certification & languages', 'Zertifizierung & Sprachen'), note: L('Certified by Red Hat · works in English and German', 'Von Red Hat zertifiziert · arbeitet auf Deutsch und Englisch') },
+  certs: { title: L('Certification', 'Zertifizierung'), note: L('Red Hat Certified System Administrator · perfect score', 'Red Hat Certified System Administrator · perfekte Punktzahl') },
   about: { title: L('About me', 'Über mich'), note: L('Who I am and how I work', 'Wer ich bin und wie ich arbeite') },
 };
 const LEVELS: { id: Level; label: string }[] = [
@@ -38,13 +38,29 @@ const LEVELS: { id: Level; label: string }[] = [
   { id: 'lab', label: L('Built with it in my own lab', 'In eigenen Projekten genutzt') },
   { id: 'learn', label: L('Learning it now', 'Lerne ich gerade') },
 ];
-/** The impact numbers, straight from the CV. */
+/** The impact numbers, straight from the CV: production results, then recognition. */
 const IMPACT = [
-  { big: '0', unit: L('min', 'Min.'), text: L('of downtime to date at Alcove Realty', 'Ausfallzeit bisher bei Alcove Realty'), tone: 'green' as const },
-  { big: '1', unit: L('day', 'Tag'), text: L('to move the whole system from Windows Server to Linux, with zero downtime', 'für den kompletten Umzug von Windows Server auf Linux, ohne Ausfall'), tone: 'green' as const },
-  { big: '0', unit: L('bytes', 'Bytes'), text: L('of data lost recovering from a catastrophic system failure', 'Datenverlust bei der Wiederherstellung nach einem Totalausfall'), tone: 'green' as const },
-  { big: '0', unit: L('left', 'übrig'), text: L('plain-text passwords after modernising a legacy environment', 'Klartext-Passwörter nach der Modernisierung einer Altumgebung'), tone: 'amber' as const },
+  {
+    label: L('In production · Alcove Realty', 'Im Produktivbetrieb · Alcove Realty'),
+    tiles: [
+      { big: '0', unit: L('min', 'Min.'), text: L('of downtime to date', 'Ausfallzeit bisher'), tone: 'green' as const },
+      { big: '1', unit: L('day', 'Tag'), text: L('to move the whole system from Windows Server to Linux, with zero downtime', 'für den kompletten Umzug von Windows Server auf Linux, ohne Ausfall'), tone: 'green' as const },
+      { big: '0', unit: L('bytes', 'Bytes'), text: L('of data lost recovering from a catastrophic system failure', 'Datenverlust bei der Wiederherstellung nach einem Totalausfall'), tone: 'green' as const },
+      { big: '20+', unit: L('modules', 'Module'), text: L('shipped on a 50,000+ line enterprise platform', 'ausgeliefert auf einer Unternehmensplattform mit über 50.000 Zeilen'), tone: 'green' as const },
+    ],
+  },
+  {
+    label: L('Recognition', 'Auszeichnungen'),
+    tiles: [
+      { big: '300', unit: '/300', text: L('on the RHCSA, Red Hat’s hands-on exam: a perfect score', 'in der RHCSA, der praktischen Red-Hat-Prüfung: die perfekte Punktzahl'), tone: 'amber' as const },
+      { big: 'AI', unit: L('award', 'Award'), text: L('Core Team AI Award 2026, for driving AI adoption across Alcove Realty', 'Core Team AI Award 2026 für die Einführung von KI bei Alcove Realty'), tone: 'amber' as const },
+      { big: 'SIH', unit: '2025', text: L('Grand Finalist, Smart India Hackathon (AICTE, Ministry of Education)', 'Grand Finalist, Smart India Hackathon (AICTE, Bildungsministerium)'), tone: 'amber' as const },
+      { big: '₹40', unit: 'lakh', text: L('valuation: startup incubated at the InCubES 2025 Investor Summit', 'Bewertung: Startup beim InCubES 2025 Investor Summit inkubiert'), tone: 'amber' as const },
+    ],
+  },
 ];
+/** Hackathon builds get a different status line than lab projects. */
+const HACKATHON = new Set(['suryadut', 'parashurama']);
 const hVar = (h: number) => ({ ['--h' as string]: h } as React.CSSProperties);
 
 /** 1U cable manager: separates groups and carries the section title. */
@@ -86,7 +102,7 @@ export default function Browse({ profileId, onSwitchProfile, openId, onOpenChang
   const jump = (key: string) => { setSheet(false); document.getElementById(`grp-${key}`)?.scrollIntoView({ behavior: 'smooth', block: 'start' }); };
   const [lineA, lineB] = profile.heroLine;
   const email = realLink(profile.links.email);
-  const certified = certifications.filter(c => c.status === 'certified').map(c => c.short);
+  const rhcsa = certifications.find(c => c.short === 'RHCSA');
   const allSkills = skills.flatMap(g => g.skills);
   const count = (l: Level) => allSkills.filter(s => s.level === l).length;
   const resume = L('Résumé', 'Lebenslauf');
@@ -107,6 +123,7 @@ export default function Browse({ profileId, onSwitchProfile, openId, onOpenChang
                   <Lcd tone={x.current ? 'green' : 'blue'} lines={[x.current ? L('● ACTIVE', '● AKTIV') : L('○ COMPLETED', '○ ABGESCHLOSSEN'), <T key="p">{x.period}</T>]} />
                   <Bays n={4} active={x.current} />
                   <span className={`state ${x.current ? 'on' : ''}`}><Leds leds={[{ c: x.current ? 'green' : 'blue', blink: x.current ? 'slow' : undefined }]} />{x.current ? L('Current role', 'Aktuelle Rolle') : L('Previous role', 'Vorherige Rolle')}</span>
+                  {x.awards?.map(a => <span key={a} className="xp-award"><IconStar />{a}</span>)}
                 </div>
                 <div className="xp-body">
                   <h3>{x.company}</h3>
@@ -145,13 +162,19 @@ export default function Browse({ profileId, onSwitchProfile, openId, onOpenChang
                   <div className="bezel-foot"><Lcd tone={live ? 'green' : 'blue'} lines={[live ? L('PROD · HEALTHY', 'PRODUKTIV · OK') : L('LAB · VERIFIED', 'LABOR · GEPRÜFT')]} /><Power on /></div>
                 </div>
                 <div className="pj-body">
-                  <span className={`state ${live ? 'on' : 'lab'}`}><Leds leds={[{ c: live ? 'green' : 'blue', blink: 'slow' }]} />{live ? liveLabel : L('Built and tested in my lab', 'Im eigenen Labor gebaut und getestet')}</span>
+                  <span className={`state ${live ? 'on' : 'lab'}`}><Leds leds={[{ c: live ? 'green' : 'blue', blink: 'slow' }]} />{live ? liveLabel : HACKATHON.has(p.id) ? L('Hackathon prototype', 'Hackathon-Prototyp') : L('Built and running in my lab', 'Im eigenen Labor gebaut und in Betrieb')}</span>
                   <h3>{p.title}</h3>
+                  <p className="pj-status">{p.status}</p>
                   <p className="pj-what">{p.businessView}</p>
-                  <p className="pj-why">{p.whyItMatters}</p>
+                  <ul className="pj-hl">{p.highlights.map(h => <li key={h}><Leds leds={[{ c: live ? 'green' : 'blue' }]} />{h}</li>)}</ul>
                   <div className="pj-foot">
-                    <div className="chips">{p.technologies.slice(0, 5).map(s => <span key={s}>{s}</span>)}</div>
-                    <button className="link-btn" onClick={() => onOpenChange(projectTitles[i].id)}>{L('See how it works', 'So funktioniert es')} <IconArrow /></button>
+                    <div className="chips">{p.technologies.slice(0, 6).map(s => <span key={s}>{s}</span>)}</div>
+                    <div className="pj-links">
+                      <ExtLink href={p.github} className="link-btn" label="GitHub"><IconGithub />GitHub</ExtLink>
+                      <ExtLink href={p.docs} className="link-btn" label={L('Docs', 'Doku')}>{L('Docs', 'Doku')}</ExtLink>
+                      {p.links?.map(l => <ExtLink key={l.label} href={l.href} className="link-btn" label={l.label}>{l.label}</ExtLink>)}
+                      <button className="link-btn" onClick={() => onOpenChange(projectTitles[i].id)}>{L('See how it works', 'So funktioniert es')} <IconArrow /></button>
+                    </div>
                   </div>
                 </div>
               </>}
@@ -190,40 +213,36 @@ export default function Browse({ profileId, onSwitchProfile, openId, onOpenChang
     certs: () => (
       <div id="grp-certs" key="certs">
         <GroupBar label={GROUPS.certs.title} note={GROUPS.certs.note} />
-        <Unit u={4} pos="" label={GROUPS.certs.title} className="card-unit ct"
-          face={
-            <div className="ct-row">
-              {certifications.map(c => (
-                <button key={c.short} className="cert-card certified" onClick={() => onOpenChange(`cert:${c.short.toLowerCase().replace(/[^a-z0-9]+/g, '-')}`)}>
-                  <Screws />
-                  <span className="cert-seal" aria-hidden><IconCheck /></span>
-                  <span className="cert-issuer">{c.issuer}</span>
-                  <span className="cert-short">{c.short}</span>
-                  <span className="cert-name">{c.name}</span>
-                  <span className="cert-foot">
-                    <span className="cert-status certified"><Leds leds={[{ c: 'green' }]} />{L('Certified', 'Zertifiziert')}</span>
-                    <Lcd lines={[L('KEY VALID', 'SCHLÜSSEL GÜLTIG')]} />
-                  </span>
-                </button>
-              ))}
-              {profile.languages.map(lang => (
-                <div key={lang.native} className="cert-card lang-card">
-                  <Screws />
-                  <span className="cert-seal lang-seal" aria-hidden>{lang.native.slice(0, 2).toUpperCase()}</span>
-                  <span className="cert-issuer">{L('Language', 'Sprache')}</span>
-                  <span className="cert-short" lang={lang.native === 'Deutsch' ? 'de' : 'en'}>{lang.native}</span>
-                  <span className="cert-name">{lang.native === 'Deutsch'
-                    ? L('I speak German, and this whole portfolio is available in Deutsch.', 'Ich spreche Deutsch, und dieses gesamte Portfolio gibt es auf Deutsch.')
-                    : L('My working language for documentation and teams.', 'Meine Arbeitssprache für Dokumentation und Teams.')}</span>
-                  <span className="cert-foot">
-                    <span className="cert-status certified"><Leds leds={[{ c: 'green' }]} />{lang.native === 'Deutsch' ? L('Speaks German', 'Spricht Deutsch') : L('Speaks English', 'Spricht Englisch')}</span>
-                    <Lcd tone="blue" lines={[lang.native === 'Deutsch' ? 'DE · OK' : 'EN · OK']} />
-                  </span>
+        {certifications.map(c => (
+          <Unit key={c.short} u={6} pos="" label={c.name} className="card-unit rh"
+            face={<>
+              <Handle side="l" /><Handle side="r" />
+              <Vent className="top" /><Vent className="bottom" />
+              <div className="rh-badge">
+                <Screws />
+                <span className="rh-seal" aria-hidden>
+                  <span className="rh-ring" />
+                  <span className="rh-core"><IconCheck /><b>{c.short}</b>{c.score && <small>{c.score}</small>}</span>
+                </span>
+                <span className="rh-issuer">{c.issuer} · {L('Certified', 'Zertifiziert')}</span>
+                <Lcd lines={[c.score ? `${L('SCORE', 'PUNKTE')} ${c.score}` : L('KEY VALID', 'SCHLÜSSEL GÜLTIG'), c.exam ? `${L('EXAM', 'PRÜFUNG')} ${c.exam} · ${L('PASS', 'BESTANDEN')}` : '']} />
+                <ExtLink href={c.verify} className="btn rh-verify" label={L('Verify with Red Hat', 'Bei Red Hat prüfen')}><IconCheck />{L('Verify with Red Hat', 'Bei Red Hat prüfen')}</ExtLink>
+              </div>
+              <div className="rh-body">
+                <span className="state on"><Leds leds={[{ c: 'green', blink: 'slow' }]} />{c.score ? L(`Earned with a perfect score · ${c.score}`, `Mit perfekter Punktzahl bestanden · ${c.score}`) : L('Earned', 'Bestanden')}</span>
+                <h3>{c.name}</h3>
+                <p className="rh-claim">{rhcsaPitch.claim}</p>
+                <div className="rh-why">
+                  {rhcsaPitch.why.map(w => <div key={w.big}><b>{w.big}</b><span>{w.text}</span></div>)}
                 </div>
-              ))}
-            </div>
-          }
-        />
+                <div className="rh-proves">
+                  <span className="side-k">{L('What it proves I can do', 'Was sie belegt')}</span>
+                  <div className="chips">{rhcsaPitch.proves.map(x => <span key={x}>{x}</span>)}</div>
+                </div>
+              </div>
+            </>}
+          />
+        ))}
       </div>
     ),
     about: () => (
@@ -321,9 +340,10 @@ export default function Browse({ profileId, onSwitchProfile, openId, onOpenChang
                     <div className="hero-meta">
                       <span className="live">{profile.availability}</span>
                       <span>{profile.links.location}</span>
-                      {certified.length > 0 && <span>{certified.join(' · ')} {L('certified', 'zertifiziert')}</span>}
+                      {rhcsa && <span className="award">RHCSA {rhcsa.score ?? L('certified', 'zertifiziert')}</span>}
+                      <span className="award">Core Team AI Award 2026</span>
+                      <span className="award">{L('SIH 2025 Grand Finalist', 'SIH 2025 Grand Finalist')}</span>
                       <span>{L('English & Deutsch', 'Deutsch & Englisch')}</span>
-                      <span className="award">{L('Smart India Hackathon 2025 finalist', 'Finalist Smart India Hackathon 2025')}</span>
                     </div>
                     <div className="hero-cta">
                       <button className="btn primary" onClick={contact}><IconMail />{L('Get in touch', 'Kontakt aufnehmen')}</button>
@@ -346,15 +366,20 @@ export default function Browse({ profileId, onSwitchProfile, openId, onOpenChang
                 <span className="ear l" aria-hidden />
                 <div className="face">
                   <Handle side="l" /><Handle side="r" />
-                  <div className="impact-head"><Tape>{L('Proof in production', 'Belege aus dem Betrieb')}</Tape><span className="f-dim">{L('Results at Alcove Realty, from my CV', 'Ergebnisse bei Alcove Realty, laut Lebenslauf')}</span></div>
-                  <div className="impact-grid">
-                    {IMPACT.map(m => (
-                      <div key={m.text} className={`impact-tile ${m.tone}`}>
-                        <span className="impact-num"><b>{m.big}</b><small>{m.unit}</small></span>
-                        <span className="impact-text">{m.text}</span>
+                  <div className="impact-head"><Tape>{L('Proof in production', 'Belege aus dem Betrieb')}</Tape><span className="f-dim">{L('Results and recognition, from my CV', 'Ergebnisse und Auszeichnungen, laut Lebenslauf')}</span></div>
+                  {IMPACT.map(row => (
+                    <div key={row.label} className="impact-row">
+                      <span className="side-k">{row.label}</span>
+                      <div className="impact-grid">
+                        {row.tiles.map(m => (
+                          <div key={m.text} className={`impact-tile ${m.tone}`}>
+                            <span className="impact-num"><b>{m.big}</b><small>{m.unit}</small></span>
+                            <span className="impact-text">{m.text}</span>
+                          </div>
+                        ))}
                       </div>
-                    ))}
-                  </div>
+                    </div>
+                  ))}
                 </div>
                 <span className="ear r" aria-hidden />
               </div>

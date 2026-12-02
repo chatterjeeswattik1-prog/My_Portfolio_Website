@@ -31,8 +31,8 @@ export interface Title {
   points?: string[];
 }
 
-const projectIcon: Record<string, IconName> = { 'zero-trust': 'shield', rcadp: 'heart', 'deploy-automation': 'branch', suryadut: 'zap' };
-const projectHue: Record<string, number> = { 'zero-trust': 205, rcadp: 220, 'deploy-automation': 180, suryadut: 40 };
+const projectIcon: Record<string, IconName> = { twc: 'gear', 'zero-trust': 'shield', rcadp: 'heart', 'deploy-automation': 'branch', suryadut: 'zap', parashurama: 'play', khaww: 'pin', homelab: 'server' };
+const projectHue: Record<string, number> = { twc: 160, 'zero-trust': 205, rcadp: 220, 'deploy-automation': 180, suryadut: 40, parashurama: 350, khaww: 25, homelab: 265 };
 
 export const projectTitles: Title[] = projects.map(p => {
   const kinds = new Set(p.architecture.map(a => a.status));
@@ -53,7 +53,7 @@ export const experienceTitles: Title[] = experience.map((x, i) => ({
 }));
 
 const skillIcon = (group: string): IconName =>
-  /linux/i.test(group) ? 'server' : /devops/i.test(group) ? 'branch' : /cloud/i.test(group) ? 'zap' : /program/i.test(group) ? 'doc' : 'cube';
+  /linux/i.test(group) ? 'server' : /devops/i.test(group) ? 'branch' : /cloud/i.test(group) ? 'zap' : /program/i.test(group) ? 'doc' : /\b(AI|KI)\b/.test(group) ? 'gear' : /iot/i.test(group) ? 'pin' : 'cube';
 
 const allSkills = skills.flatMap(g => g.skills.map(s => ({ ...s, group: g.title })));
 const levelRank: Record<Level, number> = { pro: 0, lab: 1, learn: 2 };
@@ -83,7 +83,7 @@ export const skillGroupTitles: Title[] = skills.map((g, i) => ({
 
 export const certTitles: Title[] = certifications.map(c => ({
   id: `cert:${slug(c.short)}`, kind: 'cert', ref: c.short, title: c.short, kicker: certStatusLabel[c.status],
-  blurb: c.name, tags: [c.name], hue: c.status === 'certified' ? 0 : c.status === 'in-progress' ? 40 : 30,
+  blurb: c.name, tags: [c.name], hue: c.status === 'certified' ? 150 : c.status === 'in-progress' ? 40 : 30,
   icon: 'shield', glyph: c.short.startsWith('AWS') ? 'aws' : c.short === 'RHCE' ? 'ansible' : 'rhel', flag: c.status === 'certified' ? { text: certStatusLabel.certified, mint: true } : undefined,
   progress: c.status === 'certified' ? 'done' : 'going',
 }));

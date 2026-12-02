@@ -31,12 +31,14 @@ const en: SkillGroup[] = [
       { name: 'Cron scheduling', level: 'lab' },
       { name: 'KVM virtualisation', level: 'lab' },
       { name: 'cgroup v2', level: 'lab' },
+      { name: 'Self-hosting (Jellyfin, Nextcloud)', level: 'lab' },
     ],
   },
   {
     title: 'Cloud & Infrastructure',
     skills: [
       { name: 'AWS EC2', level: 'pro' },
+      { name: 'Terraform', level: 'pro' },
       { name: 'Amazon ECR', level: 'pro' },
       { name: 'Load balancing & failover', level: 'pro' },
       { name: 'Google Cloud Platform', level: 'pro' },
@@ -49,21 +51,37 @@ const en: SkillGroup[] = [
   {
     title: 'DevOps & Automation',
     skills: [
-      { name: 'Git', level: 'pro' },
+      { name: 'Ansible', level: 'pro' },
+      { name: 'CI/CD pipelines', level: 'pro' },
+      { name: 'GitHub Actions', level: 'pro' },
       { name: 'Docker', level: 'pro' },
-      { name: 'Python automation (os, subprocess)', level: 'lab' },
+      { name: 'Git', level: 'pro' },
+      { name: 'Python automation', level: 'pro' },
       { name: 'Podman', level: 'lab' },
       { name: 'Jenkins', level: 'lab' },
       { name: 'stress-ng', level: 'lab' },
-      { name: 'Ansible', level: 'lab' },
+    ],
+  },
+  {
+    title: 'AI & Integrations',
+    skills: [
+      { name: 'AI execution pipelines', level: 'pro' },
+      { name: 'MCP servers', level: 'pro' },
+      { name: 'OpenAI API', level: 'pro' },
+      { name: 'Anthropic API', level: 'pro' },
+      { name: 'WhatsApp API', level: 'pro' },
+      { name: 'Power BI & Excel', level: 'pro' },
+      { name: 'Responsible-AI practice', level: 'pro' },
     ],
   },
   {
     title: 'Security',
     skills: [
       { name: 'VPN & private subnets', level: 'pro' },
+      { name: 'PEM-key authentication', level: 'pro' },
       { name: 'Server hardening', level: 'pro' },
       { name: 'Access control', level: 'pro' },
+      { name: 'Indian data-protection compliance', level: 'pro' },
       { name: 'iptables', level: 'lab' },
       { name: 'SQL injection & DDoS prevention', level: 'lab' },
       { name: 'Ethical hacking fundamentals', level: 'learn' },
@@ -75,12 +93,26 @@ const en: SkillGroup[] = [
       { name: 'Python', level: 'pro' },
       { name: 'SQL', level: 'pro' },
       { name: 'MySQL', level: 'pro' },
+      { name: 'Flask', level: 'pro' },
+      { name: 'React', level: 'pro' },
+      { name: 'Go', level: 'pro' },
+      { name: 'Google Apps Script', level: 'pro' },
+      { name: 'TypeScript', level: 'lab' },
+      { name: 'Node.js', level: 'lab' },
+      { name: 'Next.js', level: 'lab' },
       { name: 'FastAPI', level: 'lab' },
       { name: 'REST APIs', level: 'lab' },
       { name: 'PostgreSQL', level: 'lab' },
-      { name: 'Django / Flask', level: 'lab' },
       { name: 'JavaScript', level: 'lab' },
-      { name: 'HTML & CSS', level: 'lab' },
+    ],
+  },
+  {
+    title: 'IoT & Hardware',
+    skills: [
+      { name: 'ESP32', level: 'lab' },
+      { name: 'LoRa', level: 'lab' },
+      { name: 'MQTT', level: 'lab' },
+      { name: 'Grafana', level: 'lab' },
     ],
   },
 ];
@@ -92,7 +124,17 @@ const DE_NAMES: Record<string, string> = {
   'Cron scheduling': 'Cron-Jobs',
   'KVM virtualisation': 'KVM-Virtualisierung',
   'Load balancing & failover': 'Load Balancing & Failover',
-  'Python automation (os, subprocess)': 'Automatisierung mit Python (os, subprocess)',
+  'Python automation': 'Automatisierung mit Python',
+  'Self-hosting (Jellyfin, Nextcloud)': 'Self-Hosting (Jellyfin, Nextcloud)',
+  'CI/CD pipelines': 'CI/CD-Pipelines',
+  'AI execution pipelines': 'KI-Ausführungspipelines',
+  'MCP servers': 'MCP-Server',
+  'OpenAI API': 'OpenAI-API',
+  'Anthropic API': 'Anthropic-API',
+  'WhatsApp API': 'WhatsApp-API',
+  'Responsible-AI practice': 'Verantwortungsvolle KI',
+  'PEM-key authentication': 'Authentifizierung per PEM-Schlüssel',
+  'Indian data-protection compliance': 'Indisches Datenschutzrecht (Compliance)',
   'VPN & private subnets': 'VPN & private Subnetze',
   'Server hardening': 'Server-Härtung',
   'Access control': 'Zugriffskontrolle',
@@ -105,6 +147,8 @@ const DE_GROUPS: Record<string, string> = {
   'Cloud & Infrastructure': 'Cloud & Infrastruktur',
   'DevOps & Automation': 'DevOps & Automatisierung',
   Security: 'Sicherheit',
+  'AI & Integrations': 'KI & Integrationen',
+  'IoT & Hardware': 'IoT & Hardware',
   'Programming & Backend': 'Programmierung & Backend',
 };
 const de: SkillGroup[] = en.map(g => ({
@@ -114,4 +158,4 @@ const de: SkillGroup[] = en.map(g => ({
 
 export const skills = L(en, de);
 
-export const coreStrengths = ['Linux', 'AWS', 'Python', 'System Reliability', 'Infrastructure Security', 'Backend APIs'];
+export const coreStrengths = ['Linux', 'AWS', 'Terraform & Ansible', 'Python', 'AI Integration', 'System Reliability', 'Infrastructure Security'];

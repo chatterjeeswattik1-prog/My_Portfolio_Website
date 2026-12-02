@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import type { World, Zone } from '../drive/World';
-import { STAGES, SLA_SECONDS, bestTime, saveTime, fmt, clock } from '../drive/mission';
+import { STAGES, SLA_SECONDS, bestTime, saveTime, fmt, clock, stationInfo } from '../drive/mission';
 import { byId } from '../data/catalog';
 import DetailModal from '../components/DetailModal';
 import { CvLink } from '../components/Links';
@@ -158,6 +158,7 @@ export default function Drive({ openId, onOpenChange, onExit }: Props) {
   const breached = budget < 0;
   const onTarget = !!zone && !!active && zone.id === active.zoneId;
   const best = bestTime();
+  const info = zone ? stationInfo(zone.id) : null;
 
   // what the bottom card shows: fixing in progress > just resolved > on another station
   let card: JSX.Element | null = null;
@@ -187,7 +188,10 @@ export default function Drive({ openId, onOpenChange, onExit }: Props) {
   } else if (zone) {
     card = (
       <>
-        <div className="pr-text"><div className="k">{zone.kicker}</div><div className="t">{zone.title}</div></div>
+        <div className="pr-text">
+          <div className="k">{zone.kicker}</div><div className="t">{zone.title}</div>
+          {info && <><div className="f">{info.fact}</div>{info.points.length > 0 && <ul className="pts">{info.points.map(pt => <li key={pt}>{pt}</li>)}</ul>}</>}
+        </div>
         <button onClick={() => world.current?.openActive()}>{L('Open', 'Öffnen')}{!coarse() && <kbd>Enter</kbd>}</button>
       </>
     );

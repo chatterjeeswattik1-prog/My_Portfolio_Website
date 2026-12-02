@@ -92,42 +92,127 @@ export default function Diagram({ kind, compact = false }: { kind: Kind; compact
 
   if (kind === 'iot') {
     return (
-      <svg viewBox="0 0 560 210" style={style} role="img" aria-label="IoT system: field sensors and pump controller feed a central system and a live web dashboard with remote control">
+      <svg viewBox="0 0 560 210" style={style} role="img" aria-label="Suryadut: floating solar platform with ESP32 sensors sends LoRa telemetry over MQTT to Grafana and a Next.js app with remote pump control">
         <Defs id={head} />
         <rect x="10" y="14" width="196" height="184" rx="14" className="dg-zone" strokeDasharray="4 4" />
-        <text x="22" y="32" fontSize="10" className="dg-text" fontFamily={MONO}>field · solar de-watering</text>
-        <Node x={24} y={46} w={168} label="Water-level sensors" sub="IoT modules" color={C.lab} />
-        <Node x={24} y={98} w={168} label="Solar pump" sub="hardware module" color={C.lab} />
-        <Node x={24} y={150} w={168} label="Safety guardrails" sub="limits · cut-offs" color={C.danger} />
-        <Node x={244} y={86} w={118} label="Central system" sub="control + data" />
-        <Node x={404} y={40} w={142} label="Web dashboard" sub="live monitoring" color={C.built} />
-        <Node x={404} y={132} w={142} label="Remote control" sub="operator" color={C.built} />
-        <Arrow head={head} d="M192 66 L242 100" />
-        <Arrow head={head} d="M192 118 L242 112" />
-        <Arrow head={head} d="M362 98 L402 64" />
-        <Arrow head={head} d="M402 152 L362 118" />
+        <text x="22" y="32" fontSize="10" className="dg-text" fontFamily={MONO}>mine pit · floating platform</text>
+        <Node x={24} y={46} w={168} label="Solar + piston gen." sub="up to 50% less diesel" color={C.built} />
+        <Node x={24} y={98} w={168} label="ESP32" sub="flow · level sensors" color={C.lab} />
+        <Node x={24} y={150} w={168} label="Pump" sub="remote on / off" color={C.lab} />
+        <Node x={236} y={86} w={118} label="LoRa → MQTT" sub="long-range telemetry" />
+        <Node x={396} y={30} w={150} label="Grafana" sub="live · predictive maint." color={C.built} />
+        <Node x={396} y={86} w={150} label="Next.js app" sub="remote control" color={C.built} />
+        <Node x={396} y={142} w={150} label="MySQL" sub="history" color={C.muted} />
+        <Arrow head={head} d="M192 118 L234 108" />
+        <Arrow head={head} d="M354 98 L394 56" />
+        <Arrow head={head} d="M354 106 L394 106" />
+        <Arrow head={head} d="M354 114 L394 156" />
+        <Arrow head={head} d="M396 122 C300 200 220 200 194 172" color={C.built} />
+      </svg>
+    );
+  }
+
+  if (kind === 'platform') {
+    return (
+      <svg viewBox="0 0 560 210" style={style} role="img" aria-label="Together We Can: React front end and WhatsApp feed a Flask and Go backend with MySQL; AI pipelines and MCP servers connect OpenAI and Anthropic models; scoring feeds Power BI">
+        <Defs id={head} />
+        <Node x={10} y={30} w={110} label="React" sub="20+ modules" color={C.built} />
+        <Node x={10} y={140} w={110} label="WhatsApp" sub="API" color={C.built} />
+        <rect x="150" y="14" width="190" height="184" rx="14" className="dg-zone" strokeDasharray="4 4" />
+        <text x="162" y="32" fontSize="10" className="dg-text" fontFamily={MONO}>50,000+ lines</text>
+        <Node x={166} y={44} w={158} label="Flask · Go" sub="workflows · scoring" />
+        <Node x={166} y={100} w={158} label="MCP servers" sub="AI execution pipelines" color={C.lab} />
+        <Node x={166} y={152} w={158} label="MySQL" sub="optimised queries" color={C.muted} />
+        <Node x={378} y={30} w={168} label="OpenAI · Anthropic" sub="AI models" color={C.lab} />
+        <Node x={378} y={140} w={168} label="Power BI · MIS" sub="performance scoring" color={C.built} />
+        <Arrow head={head} d="M120 50 L164 62" />
+        <Arrow head={head} d="M120 160 L164 128" />
+        <Arrow head={head} d="M324 118 L376 56" />
+        <Arrow head={head} d="M324 172 L376 162" />
+        <Arrow head={head} d="M245 84 L245 98" color={C.line} animated={false} />
+      </svg>
+    );
+  }
+
+  if (kind === 'drone') {
+    return (
+      <svg viewBox="0 0 560 210" style={style} role="img" aria-label="Parashurama: academy and drills graded against doctrine; an enemy AI targets each trainee's weak spots; results sync to a unit server and a commander readiness board; works offline">
+        <Defs id={head} />
+        <rect x="10" y="14" width="318" height="184" rx="14" className="dg-zone" strokeDasharray="4 4" />
+        <text x="22" y="32" fontSize="10" className="dg-text" fontFamily={MONO}>offline PWA · trainee device</text>
+        <Node x={24} y={46} w={130} label="Academy" sub="coached basics" color={C.built} />
+        <Node x={184} y={46} w={130} label="Drills" sub="doctrine-graded" color={C.built} />
+        <Node x={24} y={140} w={130} label="Ghost replay" sub="expert run" color={C.muted} />
+        <Node x={184} y={140} w={130} label="Enemy AI" sub="hits weak spots" color={C.danger} />
+        <Node x={370} y={46} w={176} label="Unit server" sub="sync when online" />
+        <Node x={370} y={140} w={176} label="Readiness board" sub="commander view" color={C.lab} />
+        <Arrow head={head} d="M154 66 L182 66" />
+        <Arrow head={head} d="M249 138 L249 88" color={C.danger} />
+        <Arrow head={head} d="M184 160 L156 160" color={C.muted} animated={false} />
+        <Arrow head={head} d="M314 66 L368 66" dashed />
+        <Arrow head={head} d="M458 88 L458 138" />
+      </svg>
+    );
+  }
+
+  if (kind === 'delivery') {
+    return (
+      <svg viewBox="0 0 560 210" style={style} role="img" aria-label="Khaww: home kitchens and customers connect through a Node.js backend that optimises routes for dabbawala delivery partners">
+        <Defs id={head} />
+        <Node x={10} y={30} w={130} label="Home kitchens" sub="vendor mgmt" color={C.lab} />
+        <Node x={10} y={140} w={130} label="Customer app" sub="Google Play" color={C.built} />
+        <Node x={196} y={86} w={150} label="Node.js backend" sub="orders · vendors" />
+        <Node x={396} y={30} w={150} label="Route optimiser" sub="shortest rounds" color={C.lab} />
+        <Node x={396} y={140} w={150} label="Partner app" sub="dabbawalas" color={C.built} />
+        <Arrow head={head} d="M140 50 L194 98" />
+        <Arrow head={head} d="M140 160 L194 116" />
+        <Arrow head={head} d="M346 98 L394 56" />
+        <Arrow head={head} d="M471 72 L471 138" />
+        <path d="M30 200 Q140 186 230 196 T420 192 T546 200" fill="none" style={{ stroke: C.line }} strokeDasharray="3 5" strokeWidth="1.4" />
+      </svg>
+    );
+  }
+
+  if (kind === 'homelab') {
+    return (
+      <svg viewBox="0 0 560 210" style={style} role="img" aria-label="Home lab: remote devices reach a Linux host running Docker with Jellyfin and Nextcloud; virtualisation, monitoring and backups are next">
+        <Defs id={head} />
+        <Node x={10} y={84} w={120} label="Phone · laptop" sub="anywhere" color={C.muted} />
+        <rect x="170" y="14" width="230" height="184" rx="14" className="dg-zone" strokeDasharray="4 4" />
+        <text x="182" y="32" fontSize="10" className="dg-text" fontFamily={MONO}>linux host · docker</text>
+        <Node x={186} y={50} w={198} label="Jellyfin" sub="media server" color={C.built} />
+        <Node x={186} y={120} w={198} label="Nextcloud" sub="private cloud" color={C.built} />
+        <Node x={436} y={30} w={110} label="VMs" sub="next" color={C.planned} dashed />
+        <Node x={436} y={86} w={110} label="Monitoring" sub="next" color={C.planned} dashed />
+        <Node x={436} y={142} w={110} label="Backups" sub="next" color={C.planned} dashed />
+        <Arrow head={head} d="M130 100 L184 72" />
+        <Arrow head={head} d="M130 108 L184 138" />
+        <Arrow head={head} d="M400 106 L434 106" color={C.planned} animated={false} dashed />
       </svg>
     );
   }
 
   return (
-    <svg viewBox="0 0 560 210" style={style} role="img" aria-label="Deployment pipeline: GitHub to Jenkins to Docker to ECR to deploy with health check; blue-green and rollback proposed">
+    <svg viewBox="0 0 560 210" style={style} role="img" aria-label="Delivery pipeline: Git to CI/CD to Docker to Amazon ECR to deploy with health check; recovery as code with Terraform, Ansible and Python, targeting 15 minutes">
       <Defs id={head} />
-      <Node x={10} y={40} w={84} label="GitHub" sub="webhook" color={C.built} />
-      <Node x={116} y={40} w={84} label="Jenkins" sub="build/test" color={C.built} />
-      <Node x={222} y={40} w={84} label="Docker" sub="image" color={C.built} />
-      <Node x={328} y={40} w={84} label="Amazon ECR" sub="registry" color={C.lab} />
-      <Node x={434} y={40} w={110} label="Deploy" sub="health check" color={C.lab} />
-      <Arrow head={head} d="M94 60 L114 60" />
-      <Arrow head={head} d="M200 60 L220 60" />
-      <Arrow head={head} d="M306 60 L326 60" />
-      <Arrow head={head} d="M412 60 L432 60" />
-      <Node x={350} y={140} w={92} label="Blue" sub="planned" color={C.planned} dashed />
-      <Node x={452} y={140} w={92} label="Green" sub="planned" color={C.planned} dashed />
-      <Arrow head={head} d="M489 82 L400 138" color={C.planned} animated={false} dashed />
-      <Arrow head={head} d="M489 82 L498 138" color={C.planned} animated={false} dashed />
-      <Node x={150} y={140} w={130} label="Rollback" sub="previous image tag" color={C.planned} dashed />
-      <Arrow head={head} d="M348 160 L282 160" color={C.planned} animated={false} dashed />
+      <text x="10" y="26" fontSize="10" className="dg-text" fontFamily={MONO}>ship · zero downtime</text>
+      <Node x={10} y={36} w={84} label="Git" sub="commit" color={C.built} />
+      <Node x={116} y={36} w={84} label="CI/CD" sub="build · test" color={C.built} />
+      <Node x={222} y={36} w={84} label="Docker" sub="image" color={C.built} />
+      <Node x={328} y={36} w={84} label="Amazon ECR" sub="registry" color={C.built} />
+      <Node x={434} y={36} w={110} label="Deploy" sub="health check" color={C.built} />
+      <Arrow head={head} d="M94 56 L114 56" />
+      <Arrow head={head} d="M200 56 L220 56" />
+      <Arrow head={head} d="M306 56 L326 56" />
+      <Arrow head={head} d="M412 56 L432 56" />
+      <text x="10" y="128" fontSize="10" className="dg-text" fontFamily={MONO}>recover · target 15 min</text>
+      <Node x={10} y={138} w={120} label="Terraform" sub="AWS EC2" color={C.lab} />
+      <Node x={152} y={138} w={120} label="Ansible" sub="configure" color={C.lab} />
+      <Node x={294} y={138} w={120} label="Python" sub="verify" color={C.lab} />
+      <Node x={436} y={138} w={108} label="Restored" sub="≤ 15 min target" color={C.built} />
+      <Arrow head={head} d="M130 158 L150 158" />
+      <Arrow head={head} d="M272 158 L292 158" />
+      <Arrow head={head} d="M414 158 L434 158" />
     </svg>
   );
 }

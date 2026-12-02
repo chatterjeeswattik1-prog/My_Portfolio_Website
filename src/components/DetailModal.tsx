@@ -4,7 +4,7 @@ import { profile } from '../content/profile';
 import { experience } from '../content/experience';
 import { projects, type ComponentStatus } from '../content/projects';
 import { skills, levelLabel } from '../content/skills';
-import { certifications, certStatusLabel } from '../content/certifications';
+import { certifications, certStatusLabel, rhcsaPitch } from '../content/certifications';
 import { real, realList, realLink } from '../lib/content';
 import { L } from '../i18n';
 import Art from './Art';
@@ -104,7 +104,12 @@ function renderBody(t: Title): Body {
         meta: <><span className="live">{built === p.architecture.length ? L('In production', 'Produktiv') : built > 0 ? L('Partly in production', 'Teilweise produktiv') : L('Lab build', 'Laborprojekt')}</span><span className="box">{p.architecture.length} {L('components', 'Komponenten')}</span><span>{p.technologies.length} {L('technologies', 'Technologien')}</span></>,
         main: <><p className="lead">{p.businessView}</p><p>{p.whyItMatters}</p></>,
         side: <Side rows={[[L('Stack', 'Technik'), p.technologies.join(', ')], [L('Status', 'Status'), p.status]]} />,
-        cta: <ExtLink href={p.github} label={L('Source code', 'Quellcode')}><IconGithub />{L('Source', 'Quellcode')}</ExtLink>,
+        facts: p.highlights,
+        cta: <>
+          <ExtLink href={p.github} label={L('Source code', 'Quellcode')}><IconGithub />{L('Source', 'Quellcode')}</ExtLink>
+          <ExtLink href={p.docs} label={L('Docs', 'Doku')}>{L('Docs', 'Doku')}</ExtLink>
+          {p.links?.map(l => <ExtLink key={l.label} href={l.href} label={l.label}>{l.label}</ExtLink>)}
+        </>,
         sections: <>
           <section className="modal-section"><h3>{L('Architecture', 'Architektur')}</h3><div className="diagram-box"><Diagram kind={p.diagram} /></div></section>
           <section className="modal-section">
@@ -121,7 +126,7 @@ function renderBody(t: Title): Body {
       const fixes = realList(x.problems).map((pr, i) => ({ t: pr, d: real(x.improvements[i]) }));
       return {
         kicker: [real(x.role), real(x.period)].filter(Boolean).join(' · '),
-        facts: x.results,
+        facts: [...(x.awards?.map(a => a.split(',')[0]) ?? []), ...x.results],
         meta: <>{x.current && <span className="live">{L('Current role', 'Aktuelle Rolle')}</span>}{real(x.period) && <span><T>{x.period}</T></span>}</>,
         main: <><p className="lead"><T>{x.summary}</T></p><p><T>{x.businessValue}</T></p></>,
         side: <Side rows={[[L('Company', 'Unternehmen'), x.company], [L('Stack', 'Technik'), realList(x.technologies).join(', ')]]} />,
@@ -155,14 +160,15 @@ function renderBody(t: Title): Body {
       const c = certifications.find(x => x.short === t.ref) ?? certifications[0];
       return {
         kicker: `${c.issuer} · ${certStatusLabel[c.status]}`,
-        facts: [c.name, L('Hands-on, performance-based exam', 'Praktische, leistungsbasierte Prüfung')],
-        main: <><p className="lead">{c.name}</p><p>{L(
-          'RHCSA is a hands-on exam: you configure real Red Hat Enterprise Linux systems under time pressure. I use the same skills to run production Linux at Alcove Realty.',
-          'Die RHCSA ist eine praktische Prüfung: Man konfiguriert echte Red-Hat-Enterprise-Linux-Systeme unter Zeitdruck. Genau diese Fähigkeiten nutze ich, um produktive Linux-Systeme bei Alcove Realty zu betreiben.',
-        )}</p></>,
-        sections: <section className="modal-section"><h3>{L('Languages', 'Sprachen')}</h3>
-          <ul className="status-list">{profile.languages.map(l => <li key={l.native}>{l.name}<span className="st implemented">{L('Speaks', 'Spricht')}</span></li>)}</ul>
-        </section>,
+        facts: [...(c.score ? [L(`Perfect score: ${c.score}`, `Perfekte Punktzahl: ${c.score}`)] : []), L('100% hands-on exam', '100 % praktische Prüfung'), ...(c.exam ? [`${L('Exam', 'Prüfung')} ${c.exam}`] : [])],
+        main: <p className="lead">{rhcsaPitch.claim}</p>,
+        cta: <ExtLink href={c.verify} label={L('Verify with Red Hat', 'Bei Red Hat prüfen')}>{L('Verify with Red Hat', 'Bei Red Hat prüfen')}</ExtLink>,
+        sections: <>
+          <Steps title={L('Why it matters', 'Warum sie zählt')} items={rhcsaPitch.why.map(w => ({ t: w.big, d: w.text }))} />
+          <section className="modal-section"><h3>{L('What it proves I can do', 'Was sie belegt')}</h3>
+            <div className="skill-grid">{rhcsaPitch.proves.map(x => <span key={x}>{x}</span>)}</div>
+          </section>
+        </>,
       };
     }
     case 'principle': {
@@ -183,7 +189,7 @@ function renderBody(t: Title): Body {
       const edu = profile.education.filter(e => real(e.title));
       return {
         kicker: profile.headline,
-        facts: [...profile.achievements.map(a => a.split(' · ')[0]), profile.languages.map(l => l.name).join(' · '), L('RHCSA certified', 'RHCSA-zertifiziert')],
+        facts: ['RHCSA 300/300', 'Core Team AI Award 2026', L('SIH 2025 Grand Finalist', 'SIH 2025 Grand Finalist'), profile.languages.map(l => l.name).join(' · ')],
         meta: <><span className="live">{profile.availability}</span><span>{profile.links.location}</span></>,
         main: <><p className="lead">{profile.intro}</p><p>{profile.valueProposition} {profile.focus}</p><p>{profile.careerDirection}</p></>,
         side: <Side rows={[[L('Interests', 'Interessen'), realList(profile.interests).join(', ')], [L('Languages', 'Sprachen'), profile.languages.map(l => l.name).join(', ')]]} />,

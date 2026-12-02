@@ -17,6 +17,8 @@ export interface Experience {
   problems: string[];
   improvements: string[];
   results: string[];
+  /** Awards won in this role. */
+  awards?: string[];
   businessValue: string;
 }
 
@@ -28,35 +30,41 @@ const en: Experience[] = [
     period: 'Apr 2026 – Present',
     current: true,
     summary:
-      'I own the company’s infrastructure end to end. I moved it off Windows Server onto Linux and AWS, made it resilient and locked it down, and it hasn’t gone down once.',
+      'I own the company’s infrastructure end to end, and increasingly its AI. I moved it off Windows Server onto Linux and AWS, rebuilt recovery as code, wired AI into the business, and it hasn’t gone down once.',
     responsibilities: [
-      'Designed the architecture behind zero downtime to date',
-      'Moved infrastructure to AWS EC2 with point-in-time recovery',
-      'Built a failover server and load balancer on AWS',
-      'Ship containerised apps through Amazon ECR',
-      'Put internal services behind a VPN and private subnets',
-      'Route internal traffic through a Caddy reverse proxy',
-      'Rolled out industry-standard security across the estate',
-      'Modernised legacy systems: Git, indexed databases, no plain-text passwords',
+      'Rebuilt infrastructure recovery with Linux, AWS EC2, Terraform, Ansible and Python, targeting a 15-minute recovery window',
+      'Built CI/CD pipelines that minimise downtime and protect production',
+      'Designed AI execution pipelines and MCP servers that connect AI models to enterprise systems',
+      'Architected and shipped 20+ workflow and scoring modules on Together We Can, a 50,000+ line enterprise platform',
+      'Hardened access with VPN, PEM-key authentication and controlled server exposure, on a cost-conscious footprint',
+      'Integrated WhatsApp, OpenAI and Anthropic APIs; scaled systems across AWS, Azure and Google Cloud with Docker, Git and GitHub Actions',
+      'Built a failover server and load balancer on AWS; containerised apps ship through Amazon ECR',
+      'Built organisation-wide employee performance scoring for MIS and appraisals with SQL, Excel and Power BI',
+      'Aligned systems with Indian data-protection law, cybersecurity practice and responsible-AI principles',
+      'Optimised MySQL schemas and queries; introduced Git and removed every plain-text password',
     ],
-    technologies: ['Linux', 'AWS EC2', 'Amazon ECR', 'Load balancer', 'Caddy', 'VPN', 'Docker', 'Git', 'MySQL', 'Python'],
+    technologies: ['Linux', 'AWS EC2', 'Terraform', 'Ansible', 'Python', 'GitHub Actions', 'Docker', 'Amazon ECR', 'MySQL', 'Flask', 'React', 'Go', 'MCP', 'OpenAI', 'Anthropic', 'Power BI', 'VPN', 'Caddy'],
     problems: [
       'A catastrophic system failure',
       'The business ran on a legacy Windows Server',
+      'Recovering the estate depended on manual, hand-built servers',
       'No version control, slow queries and plain-text passwords',
     ],
     improvements: [
       'Recovered the entire system with zero data loss',
       'Migrated everything to Linux in one day, with zero downtime',
-      'Introduced Git, indexed the databases and removed every plain-text password',
+      'Rebuilt recovery as code with Terraform, Ansible and Python, targeting a 15-minute recovery window',
+      'Introduced Git, optimised the MySQL schemas and queries, and removed every plain-text password',
     ],
     results: [
       'Zero downtime to date',
       'Windows Server → Linux in one day, zero downtime',
       'Catastrophic failure recovered, zero data lost',
+      'Recovery as code, targeting 15 minutes',
     ],
+    awards: ['Core Team AI Award 2026, for driving AI adoption across the organisation'],
     businessValue:
-      'The whole business runs on these systems every day. My job is to make sure that is never a risk.',
+      'The whole business runs on these systems every day, from the servers to the AI tools in people’s workflows. My job is to make sure that is never a risk.',
   },
   {
     id: 'marvex',
@@ -90,34 +98,40 @@ const de: Experience[] = [
     role: 'DevOps Administrator',
     period: 'Apr. 2026 – heute',
     summary:
-      'Ich verantworte die gesamte Infrastruktur des Unternehmens. Ich habe sie von Windows Server auf Linux und AWS umgezogen, ausfallsicher gemacht und abgesichert, und sie ist seitdem kein einziges Mal ausgefallen.',
+      'Ich verantworte die gesamte Infrastruktur des Unternehmens, und zunehmend auch seine KI. Ich habe sie von Windows Server auf Linux und AWS umgezogen, die Wiederherstellung als Code neu aufgebaut und KI in die Abläufe gebracht, und sie ist seitdem kein einziges Mal ausgefallen.',
     responsibilities: [
-      'Architektur entworfen, die bisher null Ausfallzeit hatte',
-      'Infrastruktur auf AWS EC2 mit Point-in-Time-Recovery migriert',
-      'Failover-Server und Load Balancer auf AWS aufgebaut',
-      'Container-Anwendungen über Amazon ECR ausgeliefert',
-      'Interne Dienste hinter VPN und private Subnetze gelegt',
-      'Internen Datenverkehr über einen Caddy-Reverse-Proxy geleitet',
-      'Branchenübliche Sicherheitsstandards in der gesamten Infrastruktur eingeführt',
-      'Altsysteme modernisiert: Git, indizierte Datenbanken, keine Klartext-Passwörter',
+      'Wiederherstellung der Infrastruktur mit Linux, AWS EC2, Terraform, Ansible und Python neu aufgebaut, mit einem Ziel von 15 Minuten',
+      'CI/CD-Pipelines gebaut, die Ausfälle minimieren und die Produktion schützen',
+      'KI-Ausführungspipelines und MCP-Server entworfen, die KI-Modelle mit Unternehmenssystemen verbinden',
+      'Über 20 Workflow- und Scoring-Module für Together We Can entworfen und ausgeliefert, eine Unternehmensplattform mit über 50.000 Codezeilen',
+      'Zugriff mit VPN, PEM-Schlüsseln und kontrollierter Erreichbarkeit gehärtet, bei schlankem Kostenrahmen',
+      'WhatsApp-, OpenAI- und Anthropic-APIs integriert; Systeme auf AWS, Azure und Google Cloud mit Docker, Git und GitHub Actions skaliert',
+      'Failover-Server und Load Balancer auf AWS aufgebaut; Container-Anwendungen laufen über Amazon ECR',
+      'Unternehmensweites Leistungs-Scoring für MIS und Mitarbeiterbeurteilungen mit SQL, Excel und Power BI gebaut',
+      'Systeme an indischem Datenschutzrecht, Cybersecurity-Praxis und Grundsätzen verantwortungsvoller KI ausgerichtet',
+      'MySQL-Schemas und -Abfragen optimiert; Git eingeführt und alle Klartext-Passwörter entfernt',
     ],
     problems: [
       'Ein katastrophaler Systemausfall',
       'Das Geschäft lief auf einem veralteten Windows Server',
+      'Die Wiederherstellung hing an manuell aufgebauten Servern',
       'Keine Versionskontrolle, langsame Abfragen und Klartext-Passwörter',
     ],
     improvements: [
       'Das gesamte System ohne jeden Datenverlust wiederhergestellt',
       'Alles an einem Tag auf Linux migriert, ohne Ausfallzeit',
-      'Git eingeführt, Datenbanken indiziert und alle Klartext-Passwörter entfernt',
+      'Wiederherstellung als Code mit Terraform, Ansible und Python neu aufgebaut, Ziel: 15 Minuten',
+      'Git eingeführt, MySQL-Schemas und -Abfragen optimiert und alle Klartext-Passwörter entfernt',
     ],
     results: [
       'Bisher null Ausfallzeit',
       'Windows Server → Linux an einem Tag, ohne Ausfall',
       'Totalausfall behoben, null Datenverlust',
+      'Recovery as Code, Ziel: 15 Minuten',
     ],
+    awards: ['Core Team AI Award 2026, für die Einführung von KI im gesamten Unternehmen'],
     businessValue:
-      'Das gesamte Unternehmen arbeitet jeden Tag mit diesen Systemen. Meine Aufgabe ist, dass das nie ein Risiko wird.',
+      'Das gesamte Unternehmen arbeitet jeden Tag mit diesen Systemen, von den Servern bis zu den KI-Werkzeugen im Arbeitsalltag. Meine Aufgabe ist, dass das nie ein Risiko wird.',
   },
   {
     ...en[1],

@@ -7,7 +7,7 @@
 import { profile } from '../content/profile';
 import { experience } from '../content/experience';
 import { projects } from '../content/projects';
-import { certifications } from '../content/certifications';
+import { certifications, rhcsaPitch } from '../content/certifications';
 import { realLink } from '../lib/content';
 import { skillGroupTitles } from '../data/catalog';
 import { L } from '../i18n';
@@ -36,6 +36,7 @@ export interface Stage {
 const job = experience[0];
 const prev = experience[1];
 const pipeline = projects.find(p => p.diagram === 'pipeline') ?? projects[projects.length - 1];
+const score = certifications.find(c => c.short === 'RHCSA')?.score;
 const rhcsa = certifications.find(c => c.short === 'RHCSA');
 const email = realLink(profile.links.email);
 
@@ -49,8 +50,8 @@ export const STAGES: Stage[] = [
     title: profile.name,
     fact: L('The engineer on call tonight, and the one who keeps production boring.', 'Der Engineer in Bereitschaft, und der, der Produktion langweilig hält.'),
     points: L(
-      [`${profile.headline}, ${profile.links.location}`, 'RHCSA-certified · runs AWS and Linux in production', 'Speaks English and German'],
-      [`${profile.headline}, ${profile.links.location}`, 'RHCSA-zertifiziert · betreibt AWS und Linux produktiv', 'Spricht Deutsch und Englisch'],
+      [`${profile.headline}, ${profile.links.location}`, `RHCSA ${score ?? ''} · Core Team AI Award 2026`, 'Speaks English and German'],
+      [`${profile.headline}, ${profile.links.location}`, `RHCSA ${score ?? ''} · Core Team AI Award 2026`, 'Spricht Deutsch und Englisch'],
     ),
   },
   {
@@ -62,8 +63,8 @@ export const STAGES: Stage[] = [
     title: `${job.company} · ${job.role}`,
     fact: L('I run this company’s infrastructure, and it has had zero downtime to date.', 'Ich betreibe die Infrastruktur dieses Unternehmens, bisher ohne eine Minute Ausfall.'),
     points: L(
-      ['Moved everything from Windows Server to Linux in one day, with zero downtime', 'Recovered from a catastrophic failure with zero data loss', 'Built a failover server and load balancer on AWS'],
-      ['Alles an einem Tag von Windows Server auf Linux migriert, ohne Ausfall', 'Einen Totalausfall ohne jeden Datenverlust behoben', 'Failover-Server und Load Balancer auf AWS aufgebaut'],
+      ['Windows Server → Linux in one day, with zero downtime', 'Recovery rebuilt as code with Terraform and Ansible, targeting 15 minutes', 'Core Team AI Award 2026, for driving AI adoption company-wide'],
+      ['Windows Server → Linux an einem Tag, ohne Ausfall', 'Wiederherstellung als Code mit Terraform und Ansible, Ziel: 15 Minuten', 'Core Team AI Award 2026 für die Einführung von KI im ganzen Unternehmen'],
     ),
   },
   {
@@ -73,10 +74,10 @@ export const STAGES: Stage[] = [
     where: L('Secure cage (HSM)', 'Sicherheitskäfig (HSM)'),
     cmd: 'certbot renew --deploy-hook "nginx -s reload"', ok: 'certificate valid · 90 days',
     title: L('Security, certified', 'Sicherheit, zertifiziert'),
-    fact: rhcsa ? L(`${rhcsa.name} (RHCSA).`, `${rhcsa.name} (RHCSA).`) : profile.headline,
+    fact: rhcsa ? L(`RHCSA with a perfect ${rhcsa.score ?? ''}: a live, hands-on exam on real Linux systems, with no multiple choice.`, `RHCSA mit perfekten ${rhcsa.score ?? ''}: eine praktische Prüfung an echten Linux-Systemen, ohne Multiple Choice.`) : profile.headline,
     points: L(
-      ['Put every internal service behind a VPN and private subnets', 'Removed every plain-text password from a legacy environment', 'Routes internal traffic through a Caddy reverse proxy'],
-      ['Alle internen Dienste hinter VPN und private Subnetze gelegt', 'Sämtliche Klartext-Passwörter aus einer Altumgebung entfernt', 'Leitet internen Datenverkehr über einen Caddy-Reverse-Proxy'],
+      ['VPN, PEM-key logins and private subnets in production', 'Removed every plain-text password from a legacy environment', 'Systems aligned with Indian data-protection law and responsible AI'],
+      ['VPN, PEM-Schlüssel und private Subnetze im Produktivbetrieb', 'Sämtliche Klartext-Passwörter aus einer Altumgebung entfernt', 'Systeme an indischem Datenschutzrecht und verantwortungsvoller KI ausgerichtet'],
     ),
   },
   {
@@ -86,10 +87,10 @@ export const STAGES: Stage[] = [
     where: L('Test bench', 'Testbank'),
     cmd: './smoke-tests.sh --env production', ok: '24 passed · 0 failed',
     title: L('The toolkit behind the fix', 'Das Werkzeug hinter dem Fix'),
-    fact: L('Linux, AWS and Python, used in production, not just in tutorials.', 'Linux, AWS und Python, im Produktivbetrieb eingesetzt, nicht nur im Tutorial.'),
+    fact: L('Linux, AWS, Terraform and Python, used in production, not just in tutorials.', 'Linux, AWS, Terraform und Python, im Produktivbetrieb eingesetzt, nicht nur im Tutorial.'),
     points: L(
-      ['Linux & RHEL · Bash · monitoring and log analysis', 'AWS EC2 & ECR · Docker · Git · MySQL', 'Python automation and FastAPI backends'],
-      ['Linux & RHEL · Bash · Monitoring und Log-Analyse', 'AWS EC2 & ECR · Docker · Git · MySQL', 'Automatisierung mit Python und FastAPI-Backends'],
+      ['Linux & RHEL · Terraform · Ansible · GitHub Actions', 'AWS, Azure & Google Cloud · Docker · MySQL', 'Python, Flask, React, Go · OpenAI & Anthropic APIs · MCP'],
+      ['Linux & RHEL · Terraform · Ansible · GitHub Actions', 'AWS, Azure & Google Cloud · Docker · MySQL', 'Python, Flask, React, Go · OpenAI- & Anthropic-APIs · MCP'],
     ),
   },
   {
@@ -97,13 +98,10 @@ export const STAGES: Stage[] = [
     label: L('Redeploy', 'Neu ausrollen'),
     alert: L('Last release is bad. Roll forward a good build.', 'Letztes Release ist fehlerhaft. Funktionierenden Build ausrollen.'),
     where: L(`${pipeline.title} rack`, `Rack: ${pipeline.title}`),
-    cmd: 'jenkins build deploy --tag last-good --healthcheck', ok: 'deployed · health check passing',
+    cmd: 'gh workflow run deploy --ref last-good && curl -f /healthz', ok: 'deployed · health check passing',
     title: pipeline.title,
     fact: pipeline.businessView,
-    points: L(
-      ['Container images shipped through Amazon ECR in production', 'Failover and load balancing on AWS keep releases safe', 'Jenkins pipeline with health checks; blue-green designed next'],
-      ['Container-Images werden produktiv über Amazon ECR ausgeliefert', 'Failover und Load Balancing auf AWS sichern jedes Release ab', 'Jenkins-Pipeline mit Health Checks; Blue-Green als nächster Schritt'],
-    ),
+    points: pipeline.highlights,
   },
   {
     key: 'uplink', zoneId: 'contact:me', sev: 'P1',
@@ -114,11 +112,28 @@ export const STAGES: Stage[] = [
     title: L('Service restored', 'Dienst wiederhergestellt'),
     fact: `${profile.availability}.${email ? ` ${email}` : ''}`,
     points: L(
-      [prev ? `Before Alcove: ${prev.role} at ${prev.company}` : profile.headline, 'Smart India Hackathon 2025 national finalist', 'Speaks English and German'],
-      [prev ? `Davor: ${prev.role} bei ${prev.company}` : profile.headline, 'Nationaler Finalist beim Smart India Hackathon 2025', 'Spricht Deutsch und Englisch'],
+      [prev ? `Before Alcove: ${prev.role} at ${prev.company}` : profile.headline, 'Smart India Hackathon 2025 Grand Finalist · founder of a startup', 'Speaks English and German'],
+      [prev ? `Davor: ${prev.role} bei ${prev.company}` : profile.headline, 'Grand Finalist Smart India Hackathon 2025 · Gründer eines Startups', 'Spricht Deutsch und Englisch'],
     ),
   },
 ];
+
+/** What any station's card shows when you drive onto it: a headline and up to three points. */
+export function stationInfo(zoneId: string): { fact: string; points: string[] } | null {
+  const st = STAGES.find(s => s.zoneId === zoneId);
+  if (st) return { fact: st.fact, points: st.points };
+  const [kind, ref] = zoneId.split(':');
+  if (kind === 'project') {
+    const p = projects.find(x => x.id === ref);
+    return p ? { fact: p.status, points: p.highlights.slice(0, 3) } : null;
+  }
+  if (kind === 'experience') {
+    const x = experience.find(e => e.id === ref);
+    return x ? { fact: `${x.role} · ${x.period}`, points: [...(x.awards ?? []), ...x.results].slice(0, 3) } : null;
+  }
+  if (kind === 'cert') return { fact: rhcsaPitch.claim, points: rhcsaPitch.proves.slice(0, 3) };
+  return null;
+}
 
 /** The error budget: fix everything inside this and the SLA holds. */
 export const SLA_SECONDS = 180;
