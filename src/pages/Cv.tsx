@@ -26,9 +26,6 @@ const HACKATHONS: Record<string, { event: string; role: string }> = {
   },
 };
 
-/** Projects left off the CV because the Experience section already covers them. */
-const CV_SKIP = new Set(['zero-trust', 'deploy-automation']);
-
 const Section = ({ title, children }: { title: string; children: ReactNode }) => (
   <section className="cv-sec"><h2>{title}</h2>{children}</section>
 );
@@ -54,8 +51,7 @@ export default function Cv() {
   const linkedin = realLink(profile.links.linkedin);
   const github = realLink(profile.links.github);
   const rhcsa = certifications.find(c => c.short === 'RHCSA');
-  // zero-trust and deploy-automation are Alcove work, already in the Experience bullets
-  const own = projects.filter(p => !HACKATHONS[p.id] && !CV_SKIP.has(p.id));
+  const own = projects.filter(p => !HACKATHONS[p.id]);
   const hack = projects.filter(p => HACKATHONS[p.id]);
   const contact = [
     profile.phone,
