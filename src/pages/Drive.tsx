@@ -1,0 +1,294 @@
+import { useCallback, useEffect, useRef, useState } from 'react';
+import type { World, Zone } from '../drive/World';
+import { STAGES, SLA_SECONDS, bestTime, saveTime, fmt, clock } from '../drive/mission';
+import { byId } from '../data/catalog';
+import DetailModal from '../components/DetailModal';
+import { CvLink } from '../components/Links';
+import { IconBack, IconReset, IconSound, IconMute, IconCheck, IconMail } from '../components/Icons';
+import { isMuted, setMuted, audio, blip } from '../lib/sound';
+import { profile } from '../content/profile';
+
+interface Props { openId?: string; onOpenChange: (id?: string) => void; onExit: () => void }
+type Pad = 'up' | 'down' | 'left' | 'right';
+
+/** Two-tone pager beep. */
+const page = () => { blip(1175, 0.09, 0.09); window.setTimeout(() => blip(880, 0.12, 0.09), 130); };
+
+/**
+ * The data-center tour as an on-call incident: production is down, six
+ * systems are failing, and the SLA clock is running. Fix them in pager
+ * order; each fix reveals something about me; the ending is a postmortem.
+ */
+export default function Drive({ openId, onOpenChange, onExit }: Props) {
+  const host = useRef<HTMLDivElement>(null);
+  const mapRef = useRef<HTMLCanvasElement>(null);
+  const world = useRef<World | null>(null);
+  const [ready, setReady] = useState(false);
+  const [failed, setFailed] = useState(false);
+  const [zone, setZone] = useState<Zone | null>(null);
+  const [muted, setMutedState] = useState(isMuted());
+  const [touched, setTouched] = useState<Set<string>>(new Set());
+
+  // incident state
+  const [stage, setStage] = useState(0);              // index of the active incident
+  const [fixedAt, setFixedAt] = useState<number[]>([]); // seconds since the page, per fixed incident
+  const [fixP, setFixP] = useState(0);
+  const [running, setRunning] = useState(false);
+  const [elapsed, setElapsed] = useState(0);
+  const [toast, setToast] = useState<number | null>(null); // stage index being paged
+  const [resolved, setResolved] = useState<number | null>(null); // stage index just fixed (fact card)
+  const [result, setResult] = useState<{ time: number; best: number; newBest: boolean } | null>(null);
+  const stageRef = useRef(0);
+  const elapsedRef = useRef(0);
+  const openRef = useRef(onOpenChange);
+  openRef.current = onOpenChange;
+
+  const pageStage = useCallback((i: number) => {
+    setToast(i);
+    page();
+    window.setTimeout(() => setToast(t => (t === i ? null : t)), 4200);
+  }, []);
+
+  const onFixed = useCallback((id: string) => {
+    const i = stageRef.current;
+    if (i >= STAGES.length || id !== STAGES[i].zoneId) return;
+    const t = elapsedRef.current;
+    setFixedAt(a => [...a, t]);
+    setResolved(i);
+    setFixP(0);
+    const next = i + 1;
+    stageRef.current = next;
+    world.current?.setAlarm((STAGES.length - next) / STAGES.length);
+    if (next >= STAGES.length) {
+      setStage(next);
+      setRunning(false);
+      const newBest = saveTime(t);
+      window.setTimeout(() => setResult({ time: t, best: bestTime() ?? t, newBest }), 1400);
+      return;
+    }
+    window.setTimeout(() => { setStage(next); pageStage(next); }, 2600);
+  }, [pageStage]);
+
+  useEffect(() => {
+    let w: World | null = null, cancelled = false;
+    (async () => {
+      try {
+        const { World } = await import('../drive/World');
+        if (cancelled || !host.current) return;
+        w = new World(host.current, {
+          onZone: setZone,
+          onFirstDrive: () => { if (stageRef.current < STAGES.length) setRunning(true); },
+          onOpen: id => openRef.current(id),
+          onFixProgress: setFixP,
+          onFixed,
+        });
+        await w.init();
+        if (cancelled) { w.dispose(); return; }
+        world.current = w;
+        STAGES.forEach(s => w!.setStation(s.zoneId, 'down'));
+        w.setAlarm(1);
+        w.start();
+        w.attachMinimap(mapRef.current);
+        setReady(true);
+      } catch (e) {
+        console.error(e);
+        setFailed(true);
+      }
+    })();
+    return () => { cancelled = true; w?.dispose(); world.current = null; };
+  }, [onFixed]);
+
+  useEffect(() => { world.current?.setTarget(STAGES[stage]?.zoneId ?? null); }, [stage, ready]);
+  // the "what this says about me" card stays until the player drives away from that station
+  useEffect(() => { setResolved(r => (r !== null && zone?.id !== STAGES[r].zoneId ? null : r)); }, [zone]);
+  useEffect(() => { world.current?.setPaused(!!openId || !!result); }, [openId, result, ready]);
+  useEffect(() => { if (ready) world.current?.attachMinimap(mapRef.current); }, [ready]);
+
+  // incident clock (paused while a details window is open)
+  useEffect(() => {
+    if (!running || openId) return;
+    let last = performance.now();
+    const id = window.setInterval(() => {
+      const now = performance.now();
+      elapsedRef.current += (now - last) / 1000;
+      last = now;
+      setElapsed(elapsedRef.current);
+    }, 100);
+    return () => clearInterval(id);
+  }, [running, openId]);
+
+  // the first page goes out as soon as the player moves
+  useEffect(() => { if (running && stageRef.current === 0 && fixedAt.length === 0) pageStage(0); }, [running, fixedAt.length, pageStage]);
+
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => { if (e.code === 'Escape' && !openId) onExit(); };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [openId, onExit]);
+
+  const again = () => {
+    stageRef.current = 0; elapsedRef.current = 0;
+    setStage(0); setFixedAt([]); setElapsed(0); setResult(null); setRunning(false); setResolved(null); setToast(null); setFixP(0);
+    STAGES.forEach(s => world.current?.setStation(s.zoneId, 'down'));
+    world.current?.setAlarm(1);
+    world.current?.respawn();
+  };
+
+  const toggleMute = () => { const m = !muted; setMuted(m); setMutedState(m); if (!m) world.current?.startAudio(); };
+  const press = useCallback((k: Pad, on: boolean) => {
+    world.current?.setTouch(k, on);
+    if (on) { audio(); world.current?.startAudio(); }
+    setTouched(prev => { const n = new Set(prev); if (on) n.add(k); else n.delete(k); return n; });
+  }, []);
+  const padBtn = (k: Pad, label: string, aria: string) => (
+    <button
+      className={touched.has(k) ? 'on' : ''} aria-label={aria}
+      onPointerDown={e => { e.preventDefault(); (e.target as HTMLElement).setPointerCapture?.(e.pointerId); press(k, true); }}
+      onPointerUp={() => press(k, false)} onPointerCancel={() => press(k, false)} onContextMenu={e => e.preventDefault()}
+    >{label}</button>
+  );
+
+  const current = openId ? byId(openId) : undefined;
+  const active = STAGES[stage];
+  const budget = SLA_SECONDS - elapsed;
+  const breached = budget < 0;
+  const onTarget = !!zone && !!active && zone.id === active.zoneId;
+  const best = bestTime();
+
+  // what the bottom card shows: fixing in progress > just resolved > on another station
+  let card: JSX.Element | null = null;
+  if (onTarget && fixP > 0 && fixP < 1) {
+    card = (
+      <div className="fixing">
+        <div className="k">Running fix · {active.label}</div>
+        <div className="cmd"><span className="ps">$</span> {active.cmd}</div>
+        <div className="bar"><i style={{ width: `${fixP * 100}%` }} /></div>
+      </div>
+    );
+  } else if (resolved !== null) {
+    const s = STAGES[resolved];
+    card = (
+      <>
+        <div className="pr-text">
+          <div className="k"><span className="ok">✓ {s.ok}</span></div>
+          <div className="t">{s.title}</div>
+          <div className="f">{s.fact}</div>
+        </div>
+        <button onClick={() => onOpenChange(s.zoneId)}>Read more</button>
+      </>
+    );
+  } else if (onTarget) {
+    card = <div className="fixing"><div className="k">On site · {active.where}</div><div className="t">Hold position to run the fix</div></div>;
+  } else if (zone) {
+    card = (
+      <>
+        <div className="pr-text"><div className="k">{zone.kicker}</div><div className="t">{zone.title}</div></div>
+        <button onClick={() => world.current?.openActive()}>Open<kbd>Enter</kbd></button>
+      </>
+    );
+  }
+
+  return (
+    <div className="drive">
+      <div ref={host} style={{ position: 'absolute', inset: 0 }} />
+
+      <div className={`drive-loader${ready ? ' done' : ''}`}>
+        <div style={{ textAlign: 'center', padding: 20 }}>
+          <div className="wordmark" style={{ fontSize: 22 }}><span className="mark">{profile.initials}</span>{profile.name}</div>
+          {failed ? (
+            <>
+              <p style={{ color: 'var(--text-2)' }}>3D isn't available on this device.</p>
+              <button className="btn primary" onClick={onExit}>Back to the site</button>
+            </>
+          ) : (
+            <><div className="bar"><i /></div><p style={{ color: 'var(--muted)', fontSize: 13 }}>Powering up Data Hall A…</p></>
+          )}
+        </div>
+      </div>
+
+      {ready && (
+        <>
+          <div className="hud-top">
+            <button className="hud-chip" onClick={onExit}><IconBack />Back to the site</button>
+            <span className="hud-spacer" />
+            <button className="hud-chip" onClick={() => world.current?.reset()} aria-label="Flip the car back"><IconReset /></button>
+            <button className="hud-chip" onClick={toggleMute} aria-label={muted ? 'Unmute' : 'Mute'}>{muted ? <IconMute /> : <IconSound />}</button>
+          </div>
+
+          {/* pager queue */}
+          <div className={`pager${stage >= STAGES.length ? ' clear' : ''}`} aria-live="polite">
+            <div className="pager-head">
+              <span className="inc">INC-3107 · {stage >= STAGES.length ? 'Resolved' : 'Production down'}</span>
+              <span className={`sla${breached ? ' breached' : budget < 60 ? ' low' : ''}`} title="SLA error budget left">
+                {stage >= STAGES.length ? `MTTR ${fmt(fixedAt[fixedAt.length - 1] ?? 0)}` : breached ? `SLA breached +${clock(-budget)}` : `SLA ${clock(budget)}`}
+              </span>
+            </div>
+            <ol>
+              {STAGES.map((s, i) => (
+                <li key={s.key} className={i < stage ? 'done' : i === stage ? 'now' : ''}>
+                  <span className={`sev ${s.sev}`}>{i < stage ? <IconCheck /> : s.sev}</span>
+                  <span className="what"><b>{s.label}</b><small>{i < stage ? `fixed at ${clock(fixedAt[i] ?? 0)}` : s.where}</small></span>
+                </li>
+              ))}
+            </ol>
+            {best !== null && <div className="pager-best">Best MTTR {fmt(best)}</div>}
+          </div>
+
+          <canvas ref={mapRef} className="minimap" width={220} height={220} aria-label="Minimap" />
+
+          {/* the page that starts it all */}
+          <div className={`brief${running || fixedAt.length > 0 ? ' hide' : ''}`}>
+            <div className="k siren">03:07 · You're on call</div>
+            <h2>Production is down.</h2>
+            <p>Six systems are failing in Data Hall A. Drive the remote-hands RC car to each alert in the pager queue and <b>hold position</b> while the fix runs. Restore service before the <b className="c">3-minute SLA</b> runs out. Every fix shows you something about how I work.</p>
+            <div className="keys"><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> or arrows · <kbd>Space</kbd> brake · <kbd>Shift</kbd> boost · move to accept the page</div>
+          </div>
+
+          {toast !== null && STAGES[toast] && (
+            <div className="page-toast" role="alert" key={toast}>
+              <span className={`sev ${STAGES[toast].sev}`}>{STAGES[toast].sev}</span>
+              <div><div className="k">PAGE · {toast + 1}/{STAGES.length}</div><div className="t">{STAGES[toast].alert}</div><div className="w">Go to: {STAGES[toast].where}</div></div>
+            </div>
+          )}
+
+          <div className={`hud-prompt${card && !openId && !result ? ' show' : ''}`} role="status">{card}</div>
+
+          <div className="touch-pad l">{padBtn('left', '◀', 'Steer left')}{padBtn('right', '▶', 'Steer right')}</div>
+          <div className="touch-pad r">{padBtn('down', '▼', 'Reverse')}{padBtn('up', '▲', 'Accelerate')}</div>
+        </>
+      )}
+
+      {result && (
+        <div className="finish" role="dialog" aria-modal="true" aria-label="Postmortem">
+          <div className="finish-card">
+            <div className="k">Postmortem · INC-3107 · Resolved</div>
+            <h2>Service restored{result.time <= SLA_SECONDS ? ' within SLA' : ''}.</h2>
+            <div className="pm-stats">
+              <div><span>Time to recover</span><b>{fmt(result.time)}</b>{result.newBest && <i className="pill">New best</i>}</div>
+              <div><span>SLA (3:00)</span><b className={result.time <= SLA_SECONDS ? 'good' : 'bad'}>{result.time <= SLA_SECONDS ? 'Met' : `Breached by ${clock(result.time - SLA_SECONDS)}`}</b></div>
+              <div><span>Incidents</span><b>{STAGES.length} fixed</b></div>
+            </div>
+            <h3>Timeline</h3>
+            <ol className="timeline">
+              {STAGES.map((s, i) => (
+                <li key={s.key}>
+                  <span className="tl-t">{clock(fixedAt[i] ?? 0)}</span>
+                  <div><b>{s.label}</b> <code>{s.ok}</code><p>{s.fact}</p></div>
+                </li>
+              ))}
+            </ol>
+            <p className="finish-cta">That's what my on-call nights look like: calm, methodical, documented. Need someone on your rota?</p>
+            <div className="finish-actions">
+              <button className="btn primary" onClick={() => onOpenChange('contact:me')}><IconMail />Contact me</button>
+              <CvLink className="btn" label="Résumé" icon />
+              <button className="btn" onClick={again}>Beat your MTTR</button>
+              <button className="btn ghost" onClick={onExit}>Back to the site</button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {current && <DetailModal t={current} onClose={() => onOpenChange(undefined)} />}
+    </div>
+  );
+}
