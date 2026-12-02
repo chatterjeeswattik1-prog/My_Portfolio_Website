@@ -13,6 +13,8 @@ import Avatar from '../components/Avatar';
 import Diagram from '../components/Diagram';
 import DetailModal from '../components/DetailModal';
 import LangSwitch from '../components/LangSwitch';
+import Lightbox from '../components/Lightbox';
+import { photos, photoById, portrait, type Photo } from '../content/photos';
 import Unit, { Leds, Tape } from '../components/rack/Unit';
 import { Lcd, Bays, Vent, Handle, Power, Screws } from '../components/rack/Hardware';
 import { CvLink, ExtLink, CV_READY, T } from '../components/Links';
@@ -77,6 +79,7 @@ export default function Browse({ profileId, onSwitchProfile, openId, onOpenChang
   const [solid, setSolid] = useState(false);
   const [menu, setMenu] = useState(false);
   const [sheet, setSheet] = useState(false);
+  const [photo, setPhoto] = useState<Photo | null>(null);
   const menuRef = useRef<HTMLDivElement>(null);
   usePagePolish();
 
@@ -123,7 +126,12 @@ export default function Browse({ profileId, onSwitchProfile, openId, onOpenChang
                   <Lcd tone={x.current ? 'green' : 'blue'} lines={[x.current ? L('● ACTIVE', '● AKTIV') : L('○ COMPLETED', '○ ABGESCHLOSSEN'), <T key="p">{x.period}</T>]} />
                   <Bays n={4} active={x.current} />
                   <span className={`state ${x.current ? 'on' : ''}`}><Leds leds={[{ c: x.current ? 'green' : 'blue', blink: x.current ? 'slow' : undefined }]} />{x.current ? L('Current role', 'Aktuelle Rolle') : L('Previous role', 'Vorherige Rolle')}</span>
-                  {x.awards?.map(a => <span key={a} className="xp-award"><IconStar />{a}</span>)}
+                  {x.awards?.map(a => {
+                    const ph = x.awardPhoto ? photoById(x.awardPhoto) : undefined;
+                    return ph
+                      ? <button key={a} className="xp-award has-photo" onClick={() => setPhoto(ph)} aria-label={`${a}: ${L('view photo', 'Foto ansehen')}`}><img src={ph.src} alt="" loading="lazy" style={{ objectPosition: ph.focus }} /><span><IconStar />{a}</span></button>
+                      : <span key={a} className="xp-award"><IconStar />{a}</span>;
+                  })}
                 </div>
                 <div className="xp-body">
                   <h3>{x.company}</h3>
@@ -145,7 +153,10 @@ export default function Browse({ profileId, onSwitchProfile, openId, onOpenChang
     projects: () => (
       <div id="grp-projects" key="projects">
         <GroupBar label={GROUPS.projects.title} note={GROUPS.projects.note} />
+        <p className="swipe-hint" aria-hidden>{L('Swipe for more →', 'Wischen für mehr →')}</p>
+        <div className="pj-list">
         {projects.map((p, i) => {
+          const ph = p.photo ? photoById(p.photo) : undefined;
           const built = p.architecture.filter(a => a.status === 'implemented').length;
           const live = built > 0;
           const liveLabel = built === p.architecture.length ? L('Running in production', 'Im Produktivbetrieb') : L('Partly in production', 'Teilweise produktiv');
@@ -157,7 +168,7 @@ export default function Browse({ profileId, onSwitchProfile, openId, onOpenChang
                 <div className="pj-bezel">
                   <div className="bezel-top"><Tape>SVC-{p.number}</Tape><Leds leds={[{ c: live ? 'green' : 'blue', blink: 'slow' }, { c: 'amber', blink: 'activity' }, { c: 'green' }]} /></div>
                   <button className="pj-screen" onClick={() => onOpenChange(projectTitles[i].id)} aria-label={`${p.title}: ${L('see how it works', 'so funktioniert es')}`}>
-                    <Diagram kind={p.diagram} compact />
+                    {ph ? <img className="pj-photo" src={ph.src} alt={ph.caption} loading="lazy" style={{ objectPosition: ph.focus }} /> : <Diagram kind={p.diagram} compact />}
                   </button>
                   <div className="bezel-foot"><Lcd tone={live ? 'green' : 'blue'} lines={[live ? L('PROD · HEALTHY', 'PRODUKTIV · OK') : L('LAB · VERIFIED', 'LABOR · GEPRÜFT')]} /><Power on /></div>
                 </div>
@@ -181,6 +192,7 @@ export default function Browse({ profileId, onSwitchProfile, openId, onOpenChang
             />
           );
         })}
+        </div>
       </div>
     ),
     skills: () => (
@@ -254,7 +266,7 @@ export default function Browse({ profileId, onSwitchProfile, openId, onOpenChang
             <div className="ab-monitor">
               <div className="ab-screen">
                 <div className="ab-lead">
-                  <span className="ab-prompt">~/{L('about-me', 'ueber-mich')}</span>
+                  <div className="ab-who"><img src={portrait.src} alt={portrait.alt} loading="lazy" /><div><span className="ab-prompt">~/{L('about-me', 'ueber-mich')}</span><b>{profile.name}</b><span>{profile.headline}</span></div></div>
                   <p>{profile.intro}</p>
                   <p className="ab-sub">{profile.valueProposition} {profile.careerDirection}</p>
                   <div className="ab-facts">
@@ -334,9 +346,14 @@ export default function Browse({ profileId, onSwitchProfile, openId, onOpenChang
                 <span className="ear l" aria-hidden />
                 <div className="face hero-face">
                   <div className="hero-l hero-copy">
+                    <div className="hero-id">
+                      <button className="hero-photo" onClick={() => setPhoto(photoById('ai-award') ?? null)} aria-label={L('View photo', 'Foto ansehen')}><img src={portrait.src} alt={portrait.alt} /><i aria-hidden /></button>
+                      <div><b>{profile.name}</b><span>{profile.headline} · {profile.links.location}</span></div>
+                    </div>
                     <div className="hero-plate"><Tape>{profile.headline}</Tape><Leds leds={[{ c: 'green' }, { c: 'green', blink: 'activity' }, { c: 'blue', blink: 'slow' }]} /><span className="f-dim">{me.kicker}</span></div>
                     <h1>{lineA} <span className="grad">{lineB}</span></h1>
-                    <p className="lede">{me.lede}</p>
+                    <p className="lede lede-long">{me.lede}</p>
+                    <p className="lede lede-short">{profile.tagline}</p>
                     <div className="hero-meta">
                       <span className="live">{profile.availability}</span>
                       <span>{profile.links.location}</span>
@@ -380,6 +397,27 @@ export default function Browse({ profileId, onSwitchProfile, openId, onOpenChang
                       </div>
                     </div>
                   ))}
+                </div>
+                <span className="ear r" aria-hidden />
+              </div>
+            </section>
+
+            {/* on the record: photos */}
+            <section className="unit card-unit gallery" style={hVar(5)} aria-label={L('On the record', 'Festgehalten')} data-reveal>
+              <div className="unit-row">
+                <span className="ear l" aria-hidden />
+                <div className="face">
+                  <Handle side="l" /><Handle side="r" />
+                  <div className="impact-head"><Tape>{L('On the record', 'Festgehalten')}</Tape><span className="f-dim">{L('Awards, finals and summits, in photos', 'Auszeichnungen, Finals und Summits in Bildern')}</span></div>
+                  <div className="gal-grid">
+                    {photos.map((ph, i) => (
+                      <button key={ph.id} className={`gal-item${i === 0 ? ' big' : ''}`} onClick={() => setPhoto(ph)} aria-label={`${ph.title}: ${L('view photo', 'Foto ansehen')}`}>
+                        <img src={ph.src} alt={ph.caption} loading="lazy" style={{ objectPosition: ph.focus }} />
+                        <span className="gal-rec" aria-hidden><i />REC</span>
+                        <span className="gal-cap"><small>{ph.tag}</small><b>{ph.title}</b></span>
+                      </button>
+                    ))}
+                  </div>
                 </div>
                 <span className="ear r" aria-hidden />
               </div>
@@ -434,6 +472,7 @@ export default function Browse({ profileId, onSwitchProfile, openId, onOpenChang
       </footer>
 
       {current && <DetailModal t={current} onClose={() => onOpenChange(undefined)} />}
+      {photo && <Lightbox photo={photo} onClose={() => setPhoto(null)} />}
     </div>
   );
 }

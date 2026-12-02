@@ -28,6 +28,8 @@ export interface Project {
   tour?: boolean;
   github?: string;
   docs?: string;
+  /** A real photo shown on the card instead of the diagram. */
+  photo?: string;
   /** Extra links (demo, Play Store, website...). */
   links?: { label: string; href: string }[];
 }
@@ -138,6 +140,7 @@ const en: Project[] = [
     ],
     challenges: [],
     diagram: 'iot',
+    photo: 'sih-prototype',
     github: '[Suryadut GitHub URL]',
     links: [
       { label: 'Prototype', href: '[Suryadut prototype link]' },

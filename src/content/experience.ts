@@ -19,6 +19,8 @@ export interface Experience {
   results: string[];
   /** Awards won in this role. */
   awards?: string[];
+  /** Photo id (content/photos.ts) shown with the award. */
+  awardPhoto?: string;
   businessValue: string;
 }
 
@@ -63,6 +65,7 @@ const en: Experience[] = [
       'Recovery as code, targeting 15 minutes',
     ],
     awards: ['Core Team AI Award 2026, for driving AI adoption across the organisation'],
+    awardPhoto: 'ai-award',
     businessValue:
       'The whole business runs on these systems every day, from the servers to the AI tools in people’s workflows. My job is to make sure that is never a risk.',
   },
