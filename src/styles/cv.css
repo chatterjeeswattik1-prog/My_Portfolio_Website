@@ -40,3 +40,9 @@ html.cv-mode, html.cv-mode body { background: #e9ecef !important; color: #000; o
 @media screen and (max-width: 860px) {
   .cv { width: auto; min-height: 0; margin: 0; padding: 18px; }
 }
+
+/* The site is dark (color-scheme: dark); printed page margins take the canvas colour,
+   so the CV page must switch the whole document to light. */
+html.cv-mode { color-scheme: light !important; background: #fff !important; }
+html.cv-mode body, html.cv-mode #root { background: #fff !important; }
+@media screen { html.cv-mode, html.cv-mode body { background: #e9ecef !important; } }
