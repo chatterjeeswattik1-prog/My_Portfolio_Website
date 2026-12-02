@@ -57,3 +57,8 @@ const de: Photo[] = [
 
 export const photos = L(en, de);
 export const photoById = (id: string) => photos.find(p => p.id === id);
+/** Which photos belong to an achievement line (matched on its text). */
+export function photosForAchievement(text: string): Photo[] {
+  const ids = /AI Award/i.test(text) ? ['ai-award'] : /Hackathon/i.test(text) ? ['sih-prototype', 'sih-finale'] : /InCubES/i.test(text) ? ['incubes-team', 'incubes-summit'] : [];
+  return ids.map(photoById).filter((p): p is Photo => !!p);
+}

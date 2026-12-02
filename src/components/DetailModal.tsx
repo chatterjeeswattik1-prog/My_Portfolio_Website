@@ -1,3 +1,4 @@
+import { photoById, photosForAchievement, type Photo } from '../content/photos';
 import { useEffect, useRef, type ReactNode } from 'react';
 import type { Title } from '../data/catalog';
 import { profile } from '../content/profile';
@@ -63,6 +64,19 @@ export default function DetailModal({ t, onClose, onPlay, playLabel = L('Drive t
   );
 }
 
+/** Photos as a simple grid; each opens full size in a new tab. */
+function Photos({ title, list }: { title: string; list: (Photo | undefined)[] }) {
+  const ps = list.filter((p): p is Photo => !!p);
+  if (!ps.length) return null;
+  return (
+    <section className="modal-section"><h3>{title}</h3>
+      <div className="modal-photos">{ps.map(p => (
+        <a key={p.id} href={p.src} target="_blank" rel="noopener noreferrer"><img src={p.src} alt={p.caption} loading="lazy" style={{ objectPosition: p.focus }} /><span><b>{p.title}</b>{p.caption}</span></a>
+      ))}</div>
+    </section>
+  );
+}
+
 interface Body { kicker: string; facts?: string[]; meta?: ReactNode; main: ReactNode; side?: ReactNode; sections?: ReactNode; cta?: ReactNode }
 
 const Steps = ({ title, items, note }: { title: string; items: { t: string; d?: string }[]; note?: string }) =>
@@ -111,6 +125,7 @@ function renderBody(t: Title): Body {
           {p.links?.map(l => <ExtLink key={l.label} href={l.href} label={l.label}>{l.label}</ExtLink>)}
         </>,
         sections: <>
+          <Photos title={L('In photos', 'In Bildern')} list={(p.photos ?? []).map(photoById)} />
           <section className="modal-section"><h3>{L('Architecture', 'Architektur')}</h3><div className="diagram-box"><Diagram kind={p.diagram} /></div></section>
           <section className="modal-section">
             <h3>{L('Components', 'Komponenten')}<small>{statusLabel.implemented} · {statusLabel.lab} · {statusLabel.proposed}</small></h3>
@@ -131,6 +146,7 @@ function renderBody(t: Title): Body {
         main: <><p className="lead"><T>{x.summary}</T></p><p><T>{x.businessValue}</T></p></>,
         side: <Side rows={[[L('Company', 'Unternehmen'), x.company], [L('Stack', 'Technik'), realList(x.technologies).join(', ')]]} />,
         sections: <>
+          <Photos title={L('Recognition', 'Auszeichnung')} list={x.awardPhoto ? [photoById(x.awardPhoto)] : []} />
           {fixes.length > 0 && <Steps title={L('Problems I solved', 'Probleme, die ich gelöst habe')} items={fixes} />}
           <Steps title={L('What I did', 'Was ich gemacht habe')} items={realList(x.responsibilities).map(s => ({ t: s }))} />
         </>,
@@ -198,6 +214,7 @@ function renderBody(t: Title): Body {
           <Steps title={L('How I work', 'Wie ich arbeite')} items={profile.principles.map(x => ({ t: x.title, d: x.text }))} />
           {edu.length > 0 && <Steps title={L('Education', 'Ausbildung')} items={edu.map(e => ({ t: e.title, d: [e.place, e.period].filter(Boolean).join(' · ') }))} />}
           {profile.achievements.length > 0 && <Steps title={L('Achievements', 'Erfolge')} items={profile.achievements.map(a => ({ t: a }))} />}
+          <Photos title={L('In photos', 'In Bildern')} list={profile.achievements.flatMap(photosForAchievement)} />
         </>,
       };
     }

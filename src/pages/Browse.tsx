@@ -14,7 +14,7 @@ import Diagram from '../components/Diagram';
 import DetailModal from '../components/DetailModal';
 import LangSwitch from '../components/LangSwitch';
 import Lightbox from '../components/Lightbox';
-import { photos, photoById, portrait, type Photo } from '../content/photos';
+import { photoById, photosForAchievement, portrait, type Photo } from '../content/photos';
 import Unit, { Leds, Tape } from '../components/rack/Unit';
 import { Lcd, Bays, Vent, Handle, Power, Screws } from '../components/rack/Hardware';
 import { CvLink, ExtLink, CV_READY, T } from '../components/Links';
@@ -55,9 +55,9 @@ const IMPACT = [
     label: L('Recognition', 'Auszeichnungen'),
     tiles: [
       { big: '300', unit: '/300', text: L('on the RHCSA, Red Hat’s hands-on exam: a perfect score', 'in der RHCSA, der praktischen Red-Hat-Prüfung: die perfekte Punktzahl'), tone: 'amber' as const },
-      { big: 'AI', unit: L('award', 'Award'), text: L('Core Team AI Award 2026, for driving AI adoption across Alcove Realty', 'Core Team AI Award 2026 für die Einführung von KI bei Alcove Realty'), tone: 'amber' as const },
-      { big: 'SIH', unit: '2025', text: L('Grand Finalist, Smart India Hackathon (AICTE, Ministry of Education)', 'Grand Finalist, Smart India Hackathon (AICTE, Bildungsministerium)'), tone: 'amber' as const },
-      { big: '₹40', unit: 'lakh', text: L('valuation: startup incubated at the InCubES 2025 Investor Summit', 'Bewertung: Startup beim InCubES 2025 Investor Summit inkubiert'), tone: 'amber' as const },
+      { photo: 'ai-award', big: 'AI', unit: L('award', 'Award'), text: L('Core Team AI Award 2026, for driving AI adoption across Alcove Realty', 'Core Team AI Award 2026 für die Einführung von KI bei Alcove Realty'), tone: 'amber' as const },
+      { photo: 'sih-prototype', big: 'SIH', unit: '2025', text: L('Grand Finalist, Smart India Hackathon (AICTE, Ministry of Education)', 'Grand Finalist, Smart India Hackathon (AICTE, Bildungsministerium)'), tone: 'amber' as const },
+      { photo: 'incubes-team', big: '₹40', unit: 'lakh', text: L('valuation: startup incubated at the InCubES 2025 Investor Summit', 'Bewertung: Startup beim InCubES 2025 Investor Summit inkubiert'), tone: 'amber' as const },
     ],
   },
 ];
@@ -178,6 +178,11 @@ export default function Browse({ profileId, onSwitchProfile, openId, onOpenChang
                   <p className="pj-status">{p.status}</p>
                   <p className="pj-what">{p.businessView}</p>
                   <ul className="pj-hl">{p.highlights.map(h => <li key={h}><Leds leds={[{ c: live ? 'green' : 'blue' }]} />{h}</li>)}</ul>
+                  {p.photos && p.photos.some(id => id !== p.photo) && (
+                    <div className="photo-strip">{p.photos.filter(id => id !== p.photo).map(photoById).filter((x): x is Photo => !!x).map(ph => (
+                      <button key={ph.id} onClick={() => setPhoto(ph)} aria-label={`${ph.title}: ${L('view photo', 'Foto ansehen')}`}><img src={ph.src} alt="" loading="lazy" style={{ objectPosition: ph.focus }} /><span>{ph.title}</span></button>
+                    ))}</div>
+                  )}
                   <div className="pj-foot">
                     <div className="chips">{p.technologies.slice(0, 6).map(s => <span key={s}>{s}</span>)}</div>
                     <div className="pj-links">
@@ -271,7 +276,10 @@ export default function Browse({ profileId, onSwitchProfile, openId, onOpenChang
                   <p className="ab-sub">{profile.valueProposition} {profile.careerDirection}</p>
                   <div className="ab-facts">
                     <div><span className="side-k">{L('Education', 'Ausbildung')}</span>{profile.education.map(e => <p key={e.title}><b>{e.title}</b><br />{[e.place, e.period].filter(Boolean).join(' · ')}</p>)}</div>
-                    <div><span className="side-k">{L('Achievements', 'Erfolge')}</span>{profile.achievements.map(a => <p key={a}><b>{a}</b></p>)}</div>
+                    <div><span className="side-k">{L('Achievements', 'Erfolge')}</span>{profile.achievements.map(a => {
+                      const phs = photosForAchievement(a);
+                      return <div key={a} className="ach"><p><b>{a}</b></p>{phs.length > 0 && <div className="ach-photos">{phs.map(ph => <button key={ph.id} onClick={() => setPhoto(ph)} aria-label={`${ph.title}: ${L('view photo', 'Foto ansehen')}`}><img src={ph.src} alt="" loading="lazy" style={{ objectPosition: ph.focus }} /></button>)}</div>}</div>;
+                    })}</div>
                     <div><span className="side-k">{L('Languages', 'Sprachen')}</span><p><b>{profile.languages.map(l => l.name).join(' · ')}</b></p></div>
                   </div>
                 </div>
@@ -347,7 +355,7 @@ export default function Browse({ profileId, onSwitchProfile, openId, onOpenChang
                 <div className="face hero-face">
                   <div className="hero-l hero-copy">
                     <div className="hero-id">
-                      <button className="hero-photo" onClick={() => setPhoto(photoById('ai-award') ?? null)} aria-label={L('View photo', 'Foto ansehen')}><img src={portrait.src} alt={portrait.alt} /><i aria-hidden /></button>
+                      <span className="hero-photo"><img src={portrait.src} alt={portrait.alt} /><i aria-hidden /></span>
                       <div><b>{profile.name}</b><span>{profile.headline} · {profile.links.location}</span></div>
                     </div>
                     <div className="hero-plate"><Tape>{profile.headline}</Tape><Leds leds={[{ c: 'green' }, { c: 'green', blink: 'activity' }, { c: 'blue', blink: 'slow' }]} /><span className="f-dim">{me.kicker}</span></div>
@@ -388,36 +396,19 @@ export default function Browse({ profileId, onSwitchProfile, openId, onOpenChang
                     <div key={row.label} className="impact-row">
                       <span className="side-k">{row.label}</span>
                       <div className="impact-grid">
-                        {row.tiles.map(m => (
-                          <div key={m.text} className={`impact-tile ${m.tone}`}>
-                            <span className="impact-num"><b>{m.big}</b><small>{m.unit}</small></span>
-                            <span className="impact-text">{m.text}</span>
-                          </div>
-                        ))}
+                        {row.tiles.map(m => {
+                          const ph = 'photo' in m && m.photo ? photoById(m.photo) : undefined;
+                          return (
+                            <div key={m.text} className={`impact-tile ${m.tone}${ph ? ' has-photo' : ''}`}>
+                              <span className="impact-num"><b>{m.big}</b><small>{m.unit}</small></span>
+                              <span className="impact-text">{m.text}</span>
+                              {ph && <button className="impact-photo" onClick={() => setPhoto(ph)} aria-label={`${ph.title}: ${L('view photo', 'Foto ansehen')}`}><img src={ph.src} alt="" loading="lazy" style={{ objectPosition: ph.focus }} /><span>{L('View photo', 'Foto ansehen')}</span></button>}
+                            </div>
+                          );
+                        })}
                       </div>
                     </div>
                   ))}
-                </div>
-                <span className="ear r" aria-hidden />
-              </div>
-            </section>
-
-            {/* on the record: photos */}
-            <section className="unit card-unit gallery" style={hVar(5)} aria-label={L('On the record', 'Festgehalten')} data-reveal>
-              <div className="unit-row">
-                <span className="ear l" aria-hidden />
-                <div className="face">
-                  <Handle side="l" /><Handle side="r" />
-                  <div className="impact-head"><Tape>{L('On the record', 'Festgehalten')}</Tape><span className="f-dim">{L('Awards, finals and summits, in photos', 'Auszeichnungen, Finals und Summits in Bildern')}</span></div>
-                  <div className="gal-grid">
-                    {photos.map((ph, i) => (
-                      <button key={ph.id} className={`gal-item${i === 0 ? ' big' : ''}`} onClick={() => setPhoto(ph)} aria-label={`${ph.title}: ${L('view photo', 'Foto ansehen')}`}>
-                        <img src={ph.src} alt={ph.caption} loading="lazy" style={{ objectPosition: ph.focus }} />
-                        <span className="gal-rec" aria-hidden><i />REC</span>
-                        <span className="gal-cap"><small>{ph.tag}</small><b>{ph.title}</b></span>
-                      </button>
-                    ))}
-                  </div>
                 </div>
                 <span className="ear r" aria-hidden />
               </div>

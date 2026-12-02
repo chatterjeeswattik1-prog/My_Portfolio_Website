@@ -30,6 +30,8 @@ export interface Project {
   docs?: string;
   /** A real photo shown on the card instead of the diagram. */
   photo?: string;
+  /** Photo ids (content/photos.ts) shown in the project details. */
+  photos?: string[];
   /** Extra links (demo, Play Store, website...). */
   links?: { label: string; href: string }[];
 }
@@ -141,6 +143,7 @@ const en: Project[] = [
     challenges: [],
     diagram: 'iot',
     photo: 'sih-prototype',
+    photos: ['sih-prototype', 'sih-finale'],
     github: '[Suryadut GitHub URL]',
     links: [
       { label: 'Prototype', href: '[Suryadut prototype link]' },

@@ -967,3 +967,30 @@ button, a, [role='button'] { -webkit-tap-highlight-color: transparent; touch-act
   .xp-award, .xp-award.has-photo { width: 100%; max-width: 100%; min-width: 0; box-sizing: border-box; }
   .xp-award.has-photo img { height: 150px; object-position: 75% 35% !important; }
 }
+
+/* ================= photos next to the text they belong to ================= */
+.hero-photo { cursor: default; }
+.hero-photo img { object-position: 50% 40%; }
+.ab-who img { object-position: 50% 40%; }
+.impact-tile.has-photo { grid-template-rows: auto 1fr auto; }
+.impact-photo { position: relative; display: block; width: 100%; height: 92px; margin-top: 6px; padding: 0; border-radius: 6px; overflow: hidden; cursor: zoom-in; border: 1px solid rgba(255,181,71,.3); background: #000; }
+.impact-photo img { width: 100%; height: 100%; object-fit: cover; display: block; opacity: .85; transition: opacity .2s, transform .4s var(--ease); }
+.impact-photo:hover img { opacity: 1; transform: scale(1.04); }
+.impact-photo span { position: absolute; left: 6px; bottom: 6px; font-family: var(--mono); font-size: 10px; letter-spacing: .08em; text-transform: uppercase; color: #fff; background: rgba(0,0,0,.65); padding: 2px 6px; border-radius: 3px; }
+.photo-strip { display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 8px; margin-top: 4px; }
+.photo-strip button { position: relative; height: 96px; padding: 0; border-radius: 6px; overflow: hidden; cursor: zoom-in; border: 1px solid #30353b; background: #000; }
+.photo-strip img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.photo-strip span { position: absolute; left: 0; right: 0; bottom: 0; padding: 14px 8px 5px; font-size: 11.5px; font-weight: 600; color: #fff; text-align: left; background: linear-gradient(180deg, transparent, rgba(0,0,0,.85)); }
+.ach { margin-bottom: 10px; }
+.ach p { margin: 0 0 6px !important; }
+.ach-photos { display: flex; gap: 6px; }
+.ach-photos button { width: 72px; height: 50px; padding: 0; border-radius: 5px; overflow: hidden; cursor: zoom-in; border: 1px solid #30353b; background: #000; }
+.ach-photos img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.modal-photos { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 12px; }
+.modal-photos a { display: grid; gap: 8px; text-decoration: none; color: var(--text-2); font-size: 13px; line-height: 1.45; }
+.modal-photos img { width: 100%; height: 160px; object-fit: cover; border-radius: 8px; border: 1px solid var(--line, #2a2e34); }
+.modal-photos b { display: block; color: var(--text); font-size: 14px; }
+@media (max-width: 640px) {
+  .impact-photo { height: 74px; }
+  .photo-strip button { height: 84px; }
+}
