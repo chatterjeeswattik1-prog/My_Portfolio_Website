@@ -1,18 +1,19 @@
+// Certifications earned. Only completed certifications are listed.
+import { L } from '../i18n';
+
 export interface Certification {
   name: string;
   short: string;
+  issuer: string;
   status: 'certified' | 'in-progress' | 'preparing';
   note?: string;
 }
 
 export const certifications: Certification[] = [
-  { name: 'Red Hat Certified System Administrator', short: 'RHCSA', status: 'certified' },
-  { name: 'Red Hat Certified Engineer', short: 'RHCE', status: 'in-progress' },
-  { name: 'AWS Solutions Architect – Associate', short: 'AWS SAA', status: 'preparing' },
+  { name: 'Red Hat Certified System Administrator', short: 'RHCSA', issuer: 'Red Hat', status: 'certified' },
 ];
 
-export const certStatusLabel = {
-  certified: 'Certified',
-  'in-progress': 'In progress',
-  preparing: 'Preparing',
-} as const;
+export const certStatusLabel = L(
+  { certified: 'Certified', 'in-progress': 'In progress', preparing: 'Preparing' },
+  { certified: 'Zertifiziert', 'in-progress': 'In Arbeit', preparing: 'In Vorbereitung' },
+);

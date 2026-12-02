@@ -8,6 +8,7 @@ import { projects } from '../content/projects';
 import { skills, type Level } from '../content/skills';
 import { certifications, certStatusLabel } from '../content/certifications';
 import { real, realList } from '../lib/content';
+import { L } from '../i18n';
 
 export type Kind = 'project' | 'experience' | 'skill' | 'skillgroup' | 'cert' | 'principle' | 'roadmap' | 'contact' | 'drive' | 'about';
 export type IconName = 'shield' | 'heart' | 'branch' | 'server' | 'cube' | 'zap' | 'gear' | 'doc' | 'mail' | 'play' | 'pin';
@@ -37,17 +38,17 @@ export const projectTitles: Title[] = projects.map(p => {
   const kinds = new Set(p.architecture.map(a => a.status));
   return {
     id: `project:${p.id}`, kind: 'project', ref: p.id, title: p.title,
-    kicker: `Project ${p.number}`, blurb: p.businessView, tags: p.technologies.slice(0, 4),
+    kicker: `${L('Project', 'Projekt')} ${p.number}`, blurb: p.businessView, tags: p.technologies.slice(0, 4),
     hue: projectHue[p.id] ?? 190, icon: projectIcon[p.id] ?? 'cube', diagram: p.diagram,
-    flag: kinds.has('implemented') ? { text: 'In production', mint: true } : { text: 'Lab build' },
+    flag: kinds.has('implemented') ? { text: L('In production', 'Produktiv'), mint: true } : { text: L('Lab build', 'Laborprojekt') },
   };
 });
 
 export const experienceTitles: Title[] = experience.map((x, i) => ({
   id: `experience:${x.id}`, kind: 'experience', ref: x.id, title: x.company,
-  kicker: real(x.role) ?? 'Role', blurb: x.summary, tags: x.technologies.filter(t => real(t)).slice(0, 4),
+  kicker: real(x.role) ?? L('Role', 'Rolle'), blurb: x.summary, tags: x.technologies.filter(t => real(t)).slice(0, 4),
   hue: i === 0 ? 190 : 215, icon: i === 0 ? 'server' : 'gear',
-  flag: x.current ? { text: 'Current', mint: true } : undefined,
+  flag: x.current ? { text: L('Current', 'Aktuell'), mint: true } : undefined,
   points: realList(x.responsibilities).slice(0, 4),
 }));
 
@@ -76,42 +77,45 @@ export const topSkillTitles: Title[] = [...allSkills]
 
 export const skillGroupTitles: Title[] = skills.map((g, i) => ({
   id: `skillgroup:${slug(g.title)}`, kind: 'skillgroup', ref: g.title, title: g.title,
-  kicker: `${g.skills.length} skills`, blurb: g.skills.map(s => s.name).join(', '),
+  kicker: `${g.skills.length} ${L('skills', 'Skills')}`, blurb: g.skills.map(s => s.name).join(', '),
   tags: g.skills.slice(0, 4).map(s => s.name), hue: [150, 190, 230, 30, 290][i % 5], icon: skillIcon(g.title),
 }));
 
 export const certTitles: Title[] = certifications.map(c => ({
   id: `cert:${slug(c.short)}`, kind: 'cert', ref: c.short, title: c.short, kicker: certStatusLabel[c.status],
   blurb: c.name, tags: [c.name], hue: c.status === 'certified' ? 0 : c.status === 'in-progress' ? 40 : 30,
-  icon: 'shield', glyph: c.short.startsWith('AWS') ? 'aws' : c.short === 'RHCE' ? 'ansible' : 'rhel', flag: c.status === 'certified' ? { text: 'Certified', mint: true } : undefined,
+  icon: 'shield', glyph: c.short.startsWith('AWS') ? 'aws' : c.short === 'RHCE' ? 'ansible' : 'rhel', flag: c.status === 'certified' ? { text: certStatusLabel.certified, mint: true } : undefined,
   progress: c.status === 'certified' ? 'done' : 'going',
 }));
 
 export const principleTitles: Title[] = profile.principles.map((p, i) => ({
-  id: `principle:${i}`, kind: 'principle', ref: String(i), title: p.title, kicker: `Principle 0${i + 1}`,
-  blurb: p.text, tags: ['How I work'], hue: [190, 330, 50][i % 3], icon: (['shield', 'zap', 'heart'] as IconName[])[i % 3],
+  id: `principle:${i}`, kind: 'principle', ref: String(i), title: p.title, kicker: `${L('Principle', 'Prinzip')} 0${i + 1}`,
+  blurb: p.text, tags: [L('How I work', 'Wie ich arbeite')], hue: [190, 330, 50][i % 3], icon: (['shield', 'zap', 'heart'] as IconName[])[i % 3],
 }));
 
 export const roadmapTitles: Title[] = profile.objectives
   .filter(o => !o.done)
   .map((o, i) => ({
-    id: `roadmap:${i}`, kind: 'roadmap', ref: String(i), title: o.text, kicker: 'Continue',
-    blurb: profile.careerDirection, tags: ['Roadmap'], hue: [40, 200, 280][i % 3], icon: 'pin', progress: 'going',
+    id: `roadmap:${i}`, kind: 'roadmap', ref: String(i), title: o.text, kicker: L('Next', 'Als Nächstes'),
+    blurb: profile.careerDirection, tags: [L('Roadmap', 'Ziele')], hue: [40, 200, 280][i % 3], icon: 'pin', progress: 'going',
   }));
 
 export const driveTitle: Title = {
-  id: 'drive:world', kind: 'drive', ref: 'world', title: 'Data center tour', kicker: 'Interactive',
-  blurb: 'Drive a remote-hands RC car through my data hall. Carry a release through six pipeline stages, each one a real part of my career, and finish at the core network.',
+  id: 'drive:world', kind: 'drive', ref: 'world', title: L('Data center tour', 'Rechenzentrums-Tour'), kicker: L('Interactive', 'Interaktiv'),
+  blurb: L(
+    'Production is down and you are on call. Drive a remote-hands RC car through my data hall, fix six failing systems before the SLA runs out, and learn what I have built along the way.',
+    'Die Produktion ist ausgefallen und du hast Bereitschaft. Steuere ein ferngesteuertes Auto durch mein Rechenzentrum, behebe sechs Störungen, bevor das SLA abläuft, und erfahre nebenbei, was ich gebaut habe.',
+  ),
   tags: ['3D', 'Physics', 'Three.js'], hue: 190, icon: 'play',
 };
 
 export const aboutTitle: Title = {
-  id: 'about:me', kind: 'about', ref: 'me', title: 'About Me', kicker: 'About',
+  id: 'about:me', kind: 'about', ref: 'me', title: L('About me', 'Über mich'), kicker: L('About', 'Über mich'),
   blurb: profile.intro, tags: realList(profile.interests).slice(0, 3), hue: 280, icon: 'doc',
 };
 
 export const contactTitle: Title = {
-  id: 'contact:me', kind: 'contact', ref: 'me', title: 'Get in touch', kicker: 'Contact',
+  id: 'contact:me', kind: 'contact', ref: 'me', title: L('Get in touch', 'Kontakt aufnehmen'), kicker: L('Contact', 'Kontakt'),
   blurb: profile.availability, tags: [profile.links.location], hue: 165, icon: 'mail',
 };
 
@@ -126,8 +130,8 @@ export interface Row { key: string; title: string; items: Title[]; variant?: 'to
 
 /** The two cover-flow spotlights at the top. Each title appears once. */
 export const SPOTLIGHTS = [
-  { key: 'experience', title: 'Experience', items: experienceTitles },
-  { key: 'projects', title: 'Projects', items: projectTitles },
+  { key: 'experience', title: L('Experience', 'Berufserfahrung'), items: experienceTitles },
+  { key: 'projects', title: L('Projects', 'Projekte'), items: projectTitles },
 ];
 
 // ------------------------------ profiles ------------------------------
@@ -148,25 +152,28 @@ export interface ProfileDef {
 
 export const PROFILES: ProfileDef[] = [
   {
-    id: 'recruiter', name: 'Recruiter', hint: 'Experience first', hue: 168, face: 0,
-    kicker: 'Hiring for DevOps & Cloud', lede: profile.heroSub, moreInfo: `experience:${experience[0]?.id}`,
+    id: 'recruiter', name: L('Recruiter', 'Recruiter'), hint: L('Impact and experience first', 'Wirkung und Erfahrung zuerst'), hue: 168, face: 0,
+    kicker: L('Hiring for DevOps & Cloud', 'Auf der Suche nach DevOps & Cloud'), lede: profile.heroSub, moreInfo: `experience:${experience[0]?.id}`,
     sections: ['experience', 'skills', 'certs', 'projects', 'about'],
   },
   {
-    id: 'engineer', name: 'Engineer', hint: 'Architecture & stack', hue: 205, face: 1,
-    kicker: 'Case studies',
-    lede: 'Zero trust networking, recovery engineering and a CI/CD pipeline. Every component is labelled built, lab or planned, so you know exactly what ran where.',
+    id: 'engineer', name: L('Engineer', 'Engineer'), hint: L('Architecture & stack', 'Architektur & Technik'), hue: 205, face: 1,
+    kicker: L('Case studies', 'Fallstudien'),
+    lede: L(
+      'Recovery engineering, zero trust networking and deployment automation. Every component is labelled built, lab or planned, so you know exactly what runs in production.',
+      'Recovery Engineering, Zero-Trust-Netzwerke und Deployment-Automatisierung. Jede Komponente ist als produktiv, Labor oder geplant gekennzeichnet, damit klar ist, was wirklich läuft.',
+    ),
     moreInfo: `project:${projects.find(p => p.diagram === 'pipeline')?.id ?? projects[0]?.id}`,
     sections: ['projects', 'skills', 'experience', 'certs', 'about'],
   },
   {
-    id: 'explorer', name: 'Explorer', hint: 'Drive the data center', hue: 24, face: 2,
-    kicker: 'Interactive', lede: driveTitle.blurb, moreInfo: 'drive:world',
+    id: 'explorer', name: L('Explorer', 'Entdecker'), hint: L('Play the on-call game', 'Das Bereitschafts-Spiel'), hue: 24, face: 2,
+    kicker: L('Interactive', 'Interaktiv'), lede: driveTitle.blurb, moreInfo: 'drive:world',
     sections: ['projects', 'experience', 'skills', 'certs', 'about'],
   },
   {
-    id: 'curious', name: 'Just browsing', hint: 'The person behind it', hue: 285, face: 3,
-    kicker: 'About me', lede: profile.intro, moreInfo: 'about:me',
+    id: 'curious', name: L('Just browsing', 'Nur schauen'), hint: L('The person behind it', 'Der Mensch dahinter'), hue: 285, face: 3,
+    kicker: L('About me', 'Über mich'), lede: profile.intro, moreInfo: 'about:me',
     sections: ['about', 'projects', 'experience', 'skills', 'certs'],
   },
 ];

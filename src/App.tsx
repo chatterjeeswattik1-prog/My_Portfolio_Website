@@ -5,6 +5,7 @@ import Profiles from './pages/Profiles';
 import Browse from './pages/Browse';
 import DevChecklist from './components/DevChecklist';
 import { blip } from './lib/sound';
+import { L } from './i18n';
 
 // Three.js + physics are only downloaded when someone opens the 3D tour.
 const Drive = lazy(() => import('./pages/Drive'));
@@ -74,7 +75,7 @@ export default function App() {
   }, []);
 
   useEffect(() => {
-    const names: Record<Route['view'], string> = { profiles: "Who's viewing?", browse: 'DevOps & Cloud Engineer', drive: '3D tour' };
+    const names: Record<Route['view'], string> = { profiles: L('Who’s viewing?', 'Wer schaut zu?'), browse: L('DevOps & Cloud Engineer', 'DevOps- & Cloud-Engineer'), drive: L('On-call tour', 'Bereitschafts-Tour') };
     document.title = `Swattik Chatterjee · ${names[route.view]}`;
   }, [route.view]);
 

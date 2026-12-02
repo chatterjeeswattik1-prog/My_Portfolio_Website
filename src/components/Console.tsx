@@ -1,6 +1,7 @@
 import { useEffect, useState, type ReactNode } from 'react';
 import { profile } from '../content/profile';
 import { certifications } from '../content/certifications';
+import { L } from '../i18n';
 
 type Line =
   | { kind: 'cmd'; text: string }
@@ -15,7 +16,7 @@ const certified = certifications.filter(c => c.status === 'certified').map(c => 
 const SCRIPT: Line[] = [
   { kind: 'cmd', text: 'whoami' },
   { kind: 'out', node: <><b>{profile.name}</b> · {profile.headline}</> },
-  { kind: 'out', node: <span className="c-dim">{profile.links.location}{certified ? ` · ${certified} certified` : ''}</span> },
+  { kind: 'out', node: <span className="c-dim">{profile.links.location}{certified ? ` · ${certified} ${L('certified', 'zertifiziert')}` : ''}</span> },
   { kind: 'cmd', text: './deploy.sh portfolio --env production' },
   { kind: 'stage', name: 'checkout', detail: 'github webhook' },
   { kind: 'stage', name: 'build', detail: 'jenkins · docker image' },

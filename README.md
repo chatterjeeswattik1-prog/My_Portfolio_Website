@@ -17,25 +17,27 @@ npm run preview    # serve dist/ locally
 
 Node 18+ (20 recommended).
 
-## Edit your content (do this first)
+## Edit your content
 
-All text lives in `src/content/`. Anything in `[square brackets]` is a placeholder:
+All text lives in `src/content/` (profile, experience, projects, skills, certifications), **in English and German**: each file has an `en` and a `de` version, picked with `L(en, de)` from `src/i18n.ts`. When you change a fact, change it in both. Game texts are in `src/drive/mission.ts`, also in both languages.
 
-- **In `npm run dev`** placeholders are highlighted in amber, and a **"N placeholders left"** checklist in the bottom-left corner lists each one with its path.
-- **In production builds** placeholders are **hidden**, so visitors never see "[Job title]". Placeholder links (GitHub, LinkedIn, email) are not rendered at all.
+Anything in `[square brackets]` is a placeholder: highlighted in `npm run dev` (with a checklist in the corner) and hidden in production. Still to fill in: LinkedIn and GitHub URLs (`profile.ts`) and the RCADP / Suryadut project links (`projects.ts`).
 
-| File | What to fill in |
-|---|---|
-| `profile.ts` | **GitHub / LinkedIn URLs and email (the Contact section stays empty without them)**, education, hero line, principles, roadmap |
-| `experience.ts` | Exact employment dates, Marvex job title & responsibilities, real problems/improvements. Leave `results` empty unless verified. |
-| `projects.ts` | GitHub/doc links, real challenges, and check every `implemented / lab / proposed` tag |
-| `skills.ts` | Check each skill's level: `pro` (professional), `lab` (personal lab), `learn` (currently learning) |
-| `certifications.ts` | Certification status |
+The CV PDF is served from `public/assets/Swattik_Chatterjee_CV.pdf` (`CV_READY = true` in `src/components/Links.tsx`).
 
-**CV download:** put your PDF at `public/assets/Swattik_Chatterjee_CV.pdf`, then set `CV_READY = true` in `src/components/Links.tsx`. A "Résumé" button then appears in the About and Contact modals.
+## English / Deutsch
+
+- An **EN | DE** switch sits in the top bar, the badge page, the mobile menu, the footer and the game HUD. The choice is remembered.
+- Share a German link with `?lang=de` (or force English with `?lang=en`), e.g. `https://your-site/?lang=de#/browse/recruiter`.
+- Switching reloads the page so every part (including the 3D tour's floor markings, labels and video wall) is rebuilt in that language.
+
+## Mobile
+
+Tested at iPhone 14 Pro and Pixel 7 sizes: safe areas for notches and home bars (`env(safe-area-inset-*)`), a full-screen mobile menu, 44 px tap targets, no double-tap zoom or tap flash, dynamic viewport height in the game, and larger on-screen driving buttons.
 
 ## What's on the page
 
+0. **Headline:** *"Zero downtime. Zero drama."* (`profile.heroLine`), followed by a **Proof in production** unit with four impact numbers from the CV.
 1. **Power-on intro** (about 2.4 s, first visit per browser session, click or *Skip*): rack units light up, LEDs cascade green, the SC mark comes up and a POST line reads `POWER ON · POST OK · RAID OK · LINK UP · READY`. Only `transform`/`opacity` animate.
 2. **Who's viewing?** shown every time the homepage opens, as an **access-badge reader**. Four badges reorder the rack:
    - *Recruiter*: Experience → Skills → Certifications → Projects → About

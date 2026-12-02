@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { profile } from '../content/profile';
+import { L } from '../i18n';
 
 const ROWS = 9;
 const LEDS = 7;
@@ -50,7 +51,7 @@ export default function Intro({ onDone }: { onDone: () => void }) {
         {BOOT.map((w, i) => <span key={w} style={{ animationDelay: `${0.5 + i * 0.22}s` }}>{w}</span>)}
       </div>
       <div className="intro-tag">{profile.name} · {profile.headline}</div>
-      <button className="intro-skip" onClick={e => { e.stopPropagation(); skip(); }}>Skip</button>
+      <button className="intro-skip" onClick={e => { e.stopPropagation(); skip(); }}>{L('Skip', 'Überspringen')}</button>
     </div>
   );
 }

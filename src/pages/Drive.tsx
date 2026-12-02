@@ -7,6 +7,10 @@ import { CvLink } from '../components/Links';
 import { IconBack, IconReset, IconSound, IconMute, IconCheck, IconMail } from '../components/Icons';
 import { isMuted, setMuted, audio, blip } from '../lib/sound';
 import { profile } from '../content/profile';
+import { L } from '../i18n';
+import LangSwitch from '../components/LangSwitch';
+
+const coarse = () => typeof window !== 'undefined' && window.matchMedia?.('(pointer: coarse)').matches;
 
 interface Props { openId?: string; onOpenChange: (id?: string) => void; onExit: () => void }
 type Pad = 'up' | 'down' | 'left' | 'right';
@@ -143,7 +147,7 @@ export default function Drive({ openId, onOpenChange, onExit }: Props) {
   const padBtn = (k: Pad, label: string, aria: string) => (
     <button
       className={touched.has(k) ? 'on' : ''} aria-label={aria}
-      onPointerDown={e => { e.preventDefault(); (e.target as HTMLElement).setPointerCapture?.(e.pointerId); press(k, true); }}
+      onPointerDown={e => { e.preventDefault(); try { (e.target as HTMLElement).setPointerCapture?.(e.pointerId); } catch { /* pointer already gone */ } press(k, true); }}
       onPointerUp={() => press(k, false)} onPointerCancel={() => press(k, false)} onContextMenu={e => e.preventDefault()}
     >{label}</button>
   );
@@ -160,7 +164,7 @@ export default function Drive({ openId, onOpenChange, onExit }: Props) {
   if (onTarget && fixP > 0 && fixP < 1) {
     card = (
       <div className="fixing">
-        <div className="k">Running fix · {active.label}</div>
+        <div className="k">{L('Running fix', 'Fix läuft')} · {active.label}</div>
         <div className="cmd"><span className="ps">$</span> {active.cmd}</div>
         <div className="bar"><i style={{ width: `${fixP * 100}%` }} /></div>
       </div>
@@ -173,17 +177,18 @@ export default function Drive({ openId, onOpenChange, onExit }: Props) {
           <div className="k"><span className="ok">✓ {s.ok}</span></div>
           <div className="t">{s.title}</div>
           <div className="f">{s.fact}</div>
+          <ul className="pts">{s.points.map(pt => <li key={pt}>{pt}</li>)}</ul>
         </div>
-        <button onClick={() => onOpenChange(s.zoneId)}>Read more</button>
+        <button onClick={() => onOpenChange(s.zoneId)}>{L('Read more', 'Mehr dazu')}</button>
       </>
     );
   } else if (onTarget) {
-    card = <div className="fixing"><div className="k">On site · {active.where}</div><div className="t">Hold position to run the fix</div></div>;
+    card = <div className="fixing"><div className="k">{L('On site', 'Vor Ort')} · {active.where}</div><div className="t">{L('Hold position to run the fix', 'Position halten, um den Fix auszuführen')}</div></div>;
   } else if (zone) {
     card = (
       <>
         <div className="pr-text"><div className="k">{zone.kicker}</div><div className="t">{zone.title}</div></div>
-        <button onClick={() => world.current?.openActive()}>Open<kbd>Enter</kbd></button>
+        <button onClick={() => world.current?.openActive()}>{L('Open', 'Öffnen')}{!coarse() && <kbd>Enter</kbd>}</button>
       </>
     );
   }
@@ -197,11 +202,11 @@ export default function Drive({ openId, onOpenChange, onExit }: Props) {
           <div className="wordmark" style={{ fontSize: 22 }}><span className="mark">{profile.initials}</span>{profile.name}</div>
           {failed ? (
             <>
-              <p style={{ color: 'var(--text-2)' }}>3D isn't available on this device.</p>
-              <button className="btn primary" onClick={onExit}>Back to the site</button>
+              <p style={{ color: 'var(--text-2)' }}>{L('3D isn’t available on this device.', '3D ist auf diesem Gerät nicht verfügbar.')}</p>
+              <button className="btn primary" onClick={onExit}>{L('Back to the site', 'Zurück zur Website')}</button>
             </>
           ) : (
-            <><div className="bar"><i /></div><p style={{ color: 'var(--muted)', fontSize: 13 }}>Powering up Data Hall A…</p></>
+            <><div className="bar"><i /></div><p style={{ color: 'var(--muted)', fontSize: 13 }}>{L('Powering up Data Hall A…', 'Rechenzentrum A fährt hoch…')}</p></>
           )}
         </div>
       </div>
@@ -209,80 +214,86 @@ export default function Drive({ openId, onOpenChange, onExit }: Props) {
       {ready && (
         <>
           <div className="hud-top">
-            <button className="hud-chip" onClick={onExit}><IconBack />Back to the site</button>
+            <button className="hud-chip" onClick={onExit}><IconBack /><span className="hide-xs">{L('Back to the site', 'Zurück zur Website')}</span></button>
             <span className="hud-spacer" />
-            <button className="hud-chip" onClick={() => world.current?.reset()} aria-label="Flip the car back"><IconReset /></button>
-            <button className="hud-chip" onClick={toggleMute} aria-label={muted ? 'Unmute' : 'Mute'}>{muted ? <IconMute /> : <IconSound />}</button>
+            <LangSwitch className="hud" />
+            <button className="hud-chip" onClick={() => world.current?.reset()} aria-label={L('Flip the car back', 'Auto wieder aufrichten')}><IconReset /></button>
+            <button className="hud-chip" onClick={toggleMute} aria-label={muted ? L('Unmute', 'Ton an') : L('Mute', 'Ton aus')}>{muted ? <IconMute /> : <IconSound />}</button>
           </div>
 
           {/* pager queue */}
           <div className={`pager${stage >= STAGES.length ? ' clear' : ''}`} aria-live="polite">
             <div className="pager-head">
-              <span className="inc">INC-3107 · {stage >= STAGES.length ? 'Resolved' : 'Production down'}</span>
-              <span className={`sla${breached ? ' breached' : budget < 60 ? ' low' : ''}`} title="SLA error budget left">
-                {stage >= STAGES.length ? `MTTR ${fmt(fixedAt[fixedAt.length - 1] ?? 0)}` : breached ? `SLA breached +${clock(-budget)}` : `SLA ${clock(budget)}`}
+              <span className="inc">INC-3107 · {stage >= STAGES.length ? L('Resolved', 'Behoben') : L('Production down', 'Produktion ausgefallen')}</span>
+              <span className={`sla${breached ? ' breached' : budget < 60 ? ' low' : ''}`} title={L('SLA error budget left', 'Verbleibendes SLA-Budget')}>
+                {stage >= STAGES.length ? `MTTR ${fmt(fixedAt[fixedAt.length - 1] ?? 0)}` : breached ? `${L('SLA breached', 'SLA verletzt')} +${clock(-budget)}` : `SLA ${clock(budget)}`}
               </span>
             </div>
             <ol>
               {STAGES.map((s, i) => (
                 <li key={s.key} className={i < stage ? 'done' : i === stage ? 'now' : ''}>
                   <span className={`sev ${s.sev}`}>{i < stage ? <IconCheck /> : s.sev}</span>
-                  <span className="what"><b>{s.label}</b><small>{i < stage ? `fixed at ${clock(fixedAt[i] ?? 0)}` : s.where}</small></span>
+                  <span className="what"><b>{s.label}</b><small>{i < stage ? `${L('fixed at', 'behoben bei')} ${clock(fixedAt[i] ?? 0)}` : s.where}</small></span>
                 </li>
               ))}
             </ol>
-            {best !== null && <div className="pager-best">Best MTTR {fmt(best)}</div>}
+            {best !== null && <div className="pager-best">{L('Best MTTR', 'Beste MTTR')} {fmt(best)}</div>}
           </div>
 
-          <canvas ref={mapRef} className="minimap" width={220} height={220} aria-label="Minimap" />
+          <canvas ref={mapRef} className="minimap" width={220} height={220} aria-label={L('Minimap', 'Übersichtskarte')} />
 
           {/* the page that starts it all */}
           <div className={`brief${running || fixedAt.length > 0 ? ' hide' : ''}`}>
-            <div className="k siren">03:07 · You're on call</div>
-            <h2>Production is down.</h2>
-            <p>Six systems are failing in Data Hall A. Drive the remote-hands RC car to each alert in the pager queue and <b>hold position</b> while the fix runs. Restore service before the <b className="c">3-minute SLA</b> runs out. Every fix shows you something about how I work.</p>
-            <div className="keys"><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> or arrows · <kbd>Space</kbd> brake · <kbd>Shift</kbd> boost · move to accept the page</div>
+            <div className="k siren">03:07 · {L('You’re on call', 'Du hast Bereitschaft')}</div>
+            <h2>{L('Production is down.', 'Die Produktion ist ausgefallen.')}</h2>
+            {L(
+              <p>Six systems are failing in Data Hall A. Drive the remote-hands RC car to each alert in the pager queue and <b>hold position</b> while the fix runs. Restore service before the <b className="c">3-minute SLA</b> runs out. Every fix shows you something I’ve built.</p>,
+              <p>Sechs Systeme in Rechenzentrum A sind gestört. Fahre das ferngesteuerte Auto zu jeder Meldung im Pager und <b>halte die Position</b>, während der Fix läuft. Stelle den Dienst wieder her, bevor das <b className="c">3-Minuten-SLA</b> abläuft. Jeder Fix zeigt dir etwas, das ich gebaut habe.</p>,
+            )}
+            {coarse()
+              ? <div className="keys">{L('Use the arrow buttons at the bottom · move to accept the page', 'Steuern mit den Pfeiltasten unten · losfahren, um den Einsatz anzunehmen')}</div>
+              : <div className="keys"><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> {L('or arrows', 'oder Pfeiltasten')} · <kbd>Space</kbd> {L('brake', 'Bremse')} · <kbd>Shift</kbd> Boost · {L('move to accept the page', 'losfahren, um den Einsatz anzunehmen')}</div>}
           </div>
 
           {toast !== null && STAGES[toast] && (
             <div className="page-toast" role="alert" key={toast}>
               <span className={`sev ${STAGES[toast].sev}`}>{STAGES[toast].sev}</span>
-              <div><div className="k">PAGE · {toast + 1}/{STAGES.length}</div><div className="t">{STAGES[toast].alert}</div><div className="w">Go to: {STAGES[toast].where}</div></div>
+              <div><div className="k">PAGE · {toast + 1}/{STAGES.length}</div><div className="t">{STAGES[toast].alert}</div><div className="w">{L('Go to', 'Ziel')}: {STAGES[toast].where}</div></div>
             </div>
           )}
 
           <div className={`hud-prompt${card && !openId && !result ? ' show' : ''}`} role="status">{card}</div>
 
-          <div className="touch-pad l">{padBtn('left', '◀', 'Steer left')}{padBtn('right', '▶', 'Steer right')}</div>
-          <div className="touch-pad r">{padBtn('down', '▼', 'Reverse')}{padBtn('up', '▲', 'Accelerate')}</div>
+          <div className="touch-pad l">{padBtn('left', '◀', L('Steer left', 'Links lenken'))}{padBtn('right', '▶', L('Steer right', 'Rechts lenken'))}</div>
+          <div className="touch-pad r">{padBtn('down', '▼', L('Reverse', 'Rückwärts'))}{padBtn('up', '▲', L('Accelerate', 'Gas geben'))}</div>
         </>
       )}
 
       {result && (
-        <div className="finish" role="dialog" aria-modal="true" aria-label="Postmortem">
+        <div className="finish" role="dialog" aria-modal="true" aria-label={L('Postmortem', 'Postmortem')}>
           <div className="finish-card">
-            <div className="k">Postmortem · INC-3107 · Resolved</div>
-            <h2>Service restored{result.time <= SLA_SECONDS ? ' within SLA' : ''}.</h2>
+            <div className="k">Postmortem · INC-3107 · {L('Resolved', 'Behoben')}</div>
+            <h2>{result.time <= SLA_SECONDS ? L('Service restored within SLA.', 'Dienst innerhalb des SLA wiederhergestellt.') : L('Service restored.', 'Dienst wiederhergestellt.')}</h2>
             <div className="pm-stats">
-              <div><span>Time to recover</span><b>{fmt(result.time)}</b>{result.newBest && <i className="pill">New best</i>}</div>
-              <div><span>SLA (3:00)</span><b className={result.time <= SLA_SECONDS ? 'good' : 'bad'}>{result.time <= SLA_SECONDS ? 'Met' : `Breached by ${clock(result.time - SLA_SECONDS)}`}</b></div>
-              <div><span>Incidents</span><b>{STAGES.length} fixed</b></div>
+              <div><span>{L('Time to recover', 'Zeit bis zur Behebung')}</span><b>{fmt(result.time)}</b>{result.newBest && <i className="pill">{L('New best', 'Bestzeit')}</i>}</div>
+              <div><span>SLA (3:00)</span><b className={result.time <= SLA_SECONDS ? 'good' : 'bad'}>{result.time <= SLA_SECONDS ? L('Met', 'Eingehalten') : `${L('Breached by', 'Überschritten um')} ${clock(result.time - SLA_SECONDS)}`}</b></div>
+              <div><span>{L('Incidents', 'Störungen')}</span><b>{STAGES.length} {L('fixed', 'behoben')}</b></div>
             </div>
-            <h3>Timeline</h3>
+            <h3>{L('Timeline', 'Zeitverlauf')}</h3>
             <ol className="timeline">
               {STAGES.map((s, i) => (
                 <li key={s.key}>
                   <span className="tl-t">{clock(fixedAt[i] ?? 0)}</span>
-                  <div><b>{s.label}</b> <code>{s.ok}</code><p>{s.fact}</p></div>
+                  <div><b>{s.title}</b> <code>{s.ok}</code><p>{s.fact}</p></div>
                 </li>
               ))}
             </ol>
-            <p className="finish-cta">That's what my on-call nights look like: calm, methodical, documented. Need someone on your rota?</p>
+            <p className="finish-cta">{L('That’s what my on-call nights look like: calm, methodical, documented. Need someone like that on your team?', 'So sehen meine Bereitschaftsnächte aus: ruhig, methodisch, dokumentiert. Brauchen Sie so jemanden im Team?')}</p>
             <div className="finish-actions">
-              <button className="btn primary" onClick={() => onOpenChange('contact:me')}><IconMail />Contact me</button>
-              <CvLink className="btn" label="Résumé" icon />
-              <button className="btn" onClick={again}>Beat your MTTR</button>
-              <button className="btn ghost" onClick={onExit}>Back to the site</button>
+              <button className="btn primary" onClick={() => onOpenChange('contact:me')}><IconMail />{L('Contact me', 'Kontakt')}</button>
+              <CvLink className="btn" label={L('Résumé', 'Lebenslauf')} icon />
+              <button className="btn" onClick={again}>{L('Beat your MTTR', 'Nochmal, schneller')}</button>
+              <button className="btn ghost" onClick={onExit}>{L('Back to the site', 'Zurück zur Website')}</button>
             </div>
           </div>
         </div>

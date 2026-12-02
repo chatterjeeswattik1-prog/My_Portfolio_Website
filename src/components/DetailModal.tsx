@@ -6,16 +6,20 @@ import { projects, type ComponentStatus } from '../content/projects';
 import { skills, levelLabel } from '../content/skills';
 import { certifications, certStatusLabel } from '../content/certifications';
 import { real, realList, realLink } from '../lib/content';
+import { L } from '../i18n';
 import Art from './Art';
 import Diagram from './Diagram';
 import { CvLink, ExtLink, T } from './Links';
 import { IconClose, IconPlay, IconGithub, IconLinkedin, IconMail, IconPin } from './Icons';
 
-const statusLabel: Record<ComponentStatus, string> = { implemented: 'Built', lab: 'Lab', proposed: 'Planned' };
+const statusLabel: Record<ComponentStatus, string> = L(
+  { implemented: 'Built', lab: 'Lab', proposed: 'Planned' },
+  { implemented: 'Produktiv', lab: 'Labor', proposed: 'Geplant' },
+);
 
 interface Props { t: Title; onClose: () => void; onPlay?: (t: Title) => void; playLabel?: string }
 
-export default function DetailModal({ t, onClose, onPlay, playLabel = 'Drive there' }: Props) {
+export default function DetailModal({ t, onClose, onPlay, playLabel = L('Drive there', 'Hinfahren') }: Props) {
   const box = useRef<HTMLDivElement>(null);
   useEffect(() => {
     const prev = document.activeElement as HTMLElement | null;
@@ -31,14 +35,17 @@ export default function DetailModal({ t, onClose, onPlay, playLabel = 'Drive the
   return (
     <div className="modal-back" onMouseDown={e => { if (e.target === e.currentTarget) onClose(); }}>
       <div className="modal" role="dialog" aria-modal="true" aria-label={t.title} tabIndex={-1} ref={box}>
-        <button className="icon-btn modal-close" onClick={onClose} aria-label="Close"><IconClose /></button>
-        <div className="modal-hero">
+        <button className="icon-btn modal-close" onClick={onClose} aria-label={L('Close', 'Schließen')}><IconClose /></button>
+        <div className={`modal-hero${t.diagram ? '' : ' compact'}`}>
           <Art t={t} showTitle={false} />
           <div className="modal-hero-copy">
             <div className="hero-kicker"><T>{body.kicker}</T></div>
             <h2><T>{t.title}</T></h2>
+            {body.facts && body.facts.length > 0 && (
+              <ul className="hero-facts">{body.facts.map(f => <li key={f}><i />{f}</li>)}</ul>
+            )}
             <div className="hero-cta">
-              {onPlay && <button className="btn primary" onClick={() => onPlay(t)}><IconPlay />{t.kind === 'drive' ? 'Start driving' : playLabel}</button>}
+              {onPlay && <button className="btn primary" onClick={() => onPlay(t)}><IconPlay />{t.kind === 'drive' ? L('Start driving', 'Losfahren') : playLabel}</button>}
               {body.cta}
             </div>
           </div>
@@ -56,7 +63,7 @@ export default function DetailModal({ t, onClose, onPlay, playLabel = 'Drive the
   );
 }
 
-interface Body { kicker: string; meta?: ReactNode; main: ReactNode; side?: ReactNode; sections?: ReactNode; cta?: ReactNode }
+interface Body { kicker: string; facts?: string[]; meta?: ReactNode; main: ReactNode; side?: ReactNode; sections?: ReactNode; cta?: ReactNode }
 
 const Steps = ({ title, items, note }: { title: string; items: { t: string; d?: string }[]; note?: string }) =>
   items.length ? (
@@ -84,25 +91,28 @@ function ContactLinks() {
   );
 }
 
+const resume = L('Résumé', 'Lebenslauf');
+
 function renderBody(t: Title): Body {
   switch (t.kind) {
     case 'project': {
       const p = projects.find(x => x.id === t.ref)!;
       const challenges = realList(p.challenges);
+      const built = p.architecture.filter(a => a.status === 'implemented').length;
       return {
-        kicker: `Project ${p.number}`,
-        meta: <><span className="live">{p.architecture.some(a => a.status === 'implemented') ? 'Partly in production' : 'Lab build'}</span><span className="box">{p.architecture.length} components</span><span>{p.technologies.length} technologies</span></>,
+        kicker: `${L('Project', 'Projekt')} ${p.number}`,
+        meta: <><span className="live">{built === p.architecture.length ? L('In production', 'Produktiv') : built > 0 ? L('Partly in production', 'Teilweise produktiv') : L('Lab build', 'Laborprojekt')}</span><span className="box">{p.architecture.length} {L('components', 'Komponenten')}</span><span>{p.technologies.length} {L('technologies', 'Technologien')}</span></>,
         main: <><p className="lead">{p.businessView}</p><p>{p.whyItMatters}</p></>,
-        side: <Side rows={[['Stack', p.technologies.join(', ')], ['Status', p.status]]} />,
-        cta: <ExtLink href={p.github} label="GitHub repository"><IconGithub />Source</ExtLink>,
+        side: <Side rows={[[L('Stack', 'Technik'), p.technologies.join(', ')], [L('Status', 'Status'), p.status]]} />,
+        cta: <ExtLink href={p.github} label={L('Source code', 'Quellcode')}><IconGithub />{L('Source', 'Quellcode')}</ExtLink>,
         sections: <>
-          <section className="modal-section"><h3>Architecture</h3><div className="diagram-box"><Diagram kind={p.diagram} /></div></section>
+          <section className="modal-section"><h3>{L('Architecture', 'Architektur')}</h3><div className="diagram-box"><Diagram kind={p.diagram} /></div></section>
           <section className="modal-section">
-            <h3>Components<small>Built · Lab · Planned</small></h3>
+            <h3>{L('Components', 'Komponenten')}<small>{statusLabel.implemented} · {statusLabel.lab} · {statusLabel.proposed}</small></h3>
             <ul className="status-list">{p.architecture.map(a => <li key={a.label}>{a.label}<span className={`st ${a.status}`}>{statusLabel[a.status]}</span></li>)}</ul>
           </section>
-          <Steps title="Implementation" items={p.implementation.map(s => ({ t: s }))} />
-          {challenges.length > 0 && <Steps title="Challenges" items={challenges.map(s => ({ t: s }))} />}
+          <Steps title={L('How it works', 'So funktioniert es')} items={p.implementation.map(s => ({ t: s }))} />
+          {challenges.length > 0 && <Steps title={L('Challenges', 'Herausforderungen')} items={challenges.map(s => ({ t: s }))} />}
         </>,
       };
     }
@@ -110,14 +120,14 @@ function renderBody(t: Title): Body {
       const x = experience.find(e => e.id === t.ref)!;
       const fixes = realList(x.problems).map((pr, i) => ({ t: pr, d: real(x.improvements[i]) }));
       return {
-        kicker: real(x.role) ?? 'Role',
-        meta: <>{x.current && <span className="live">Current role</span>}{real(x.period) && <span><T>{x.period}</T></span>}</>,
+        kicker: [real(x.role), real(x.period)].filter(Boolean).join(' · '),
+        facts: x.results,
+        meta: <>{x.current && <span className="live">{L('Current role', 'Aktuelle Rolle')}</span>}{real(x.period) && <span><T>{x.period}</T></span>}</>,
         main: <><p className="lead"><T>{x.summary}</T></p><p><T>{x.businessValue}</T></p></>,
-        side: <Side rows={[['Company', x.company], ['Stack', realList(x.technologies).join(', ')]]} />,
+        side: <Side rows={[[L('Company', 'Unternehmen'), x.company], [L('Stack', 'Technik'), realList(x.technologies).join(', ')]]} />,
         sections: <>
-          <Steps title="Responsibilities" items={realList(x.responsibilities).map(s => ({ t: s }))} />
-          {fixes.length > 0 && <Steps title="Incidents & fixes" items={fixes} />}
-          {x.results.length > 0 && <Steps title="Results" items={x.results.map(s => ({ t: s }))} />}
+          {fixes.length > 0 && <Steps title={L('Problems I solved', 'Probleme, die ich gelöst habe')} items={fixes} />}
+          <Steps title={L('What I did', 'Was ich gemacht habe')} items={realList(x.responsibilities).map(s => ({ t: s }))} />
         </>,
       };
     }
@@ -126,27 +136,32 @@ function renderBody(t: Title): Body {
       const s = group.skills.find(s => s.name === t.ref)!;
       return {
         kicker: group.title,
-        meta: <span className={`level-chip ${s.level}`}>{levelLabel[s.level]}</span>,
+        facts: [levelLabel[s.level]],
         main: <p className="lead">{evidence(s.level, s.name)}</p>,
-        sections: <section className="modal-section"><h3>Related skills</h3><SkillGrid names={group.skills.filter(o => o.name !== s.name)} /></section>,
+        sections: <section className="modal-section"><h3>{L('Related skills', 'Verwandte Skills')}</h3><SkillGrid names={group.skills.filter(o => o.name !== s.name)} /></section>,
       };
     }
     case 'skillgroup': {
       const g = skills.find(x => x.title === t.ref)!;
+      const pro = g.skills.filter(s => s.level === 'pro').length;
       return {
-        kicker: `${g.skills.length} skills`,
-        main: <p className="lead">Each skill is labelled by evidence: used at work, built in my lab, or currently learning.</p>,
-        sections: <section className="modal-section"><h3>Skills</h3><SkillGrid names={g.skills} /></section>,
+        kicker: `${g.skills.length} ${L('skills', 'Skills')}`,
+        facts: [L(`${pro} used at work`, `${pro} im Beruf eingesetzt`)],
+        main: <p className="lead">{L('Each skill is labelled by evidence: used at work, built in my lab, or currently learning.', 'Jeder Skill ist nach Nachweis gekennzeichnet: im Beruf eingesetzt, im eigenen Labor genutzt oder gerade im Lernen.')}</p>,
+        sections: <section className="modal-section"><h3>{L('Skills', 'Skills')}</h3><SkillGrid names={g.skills} /></section>,
       };
     }
     case 'cert': {
-      const c = certifications.find(x => x.short === t.ref)!;
+      const c = certifications.find(x => x.short === t.ref) ?? certifications[0];
       return {
-        kicker: certStatusLabel[c.status],
-        meta: <span className={c.status === 'certified' ? 'live' : ''}>{certStatusLabel[c.status]}</span>,
-        main: <p className="lead">{c.name}</p>,
-        sections: <section className="modal-section"><h3>All certifications</h3>
-          <ul className="status-list">{certifications.map(o => <li key={o.short}>{o.name}<span className={`st ${o.status === 'certified' ? 'implemented' : o.status === 'in-progress' ? 'lab' : 'proposed'}`}>{certStatusLabel[o.status]}</span></li>)}</ul>
+        kicker: `${c.issuer} · ${certStatusLabel[c.status]}`,
+        facts: [c.name, L('Hands-on, performance-based exam', 'Praktische, leistungsbasierte Prüfung')],
+        main: <><p className="lead">{c.name}</p><p>{L(
+          'RHCSA is a hands-on exam: you configure real Red Hat Enterprise Linux systems under time pressure. I use the same skills to run production Linux at Alcove Realty.',
+          'Die RHCSA ist eine praktische Prüfung: Man konfiguriert echte Red-Hat-Enterprise-Linux-Systeme unter Zeitdruck. Genau diese Fähigkeiten nutze ich, um produktive Linux-Systeme bei Alcove Realty zu betreiben.',
+        )}</p></>,
+        sections: <section className="modal-section"><h3>{L('Languages', 'Sprachen')}</h3>
+          <ul className="status-list">{profile.languages.map(l => <li key={l.native}>{l.name}<span className="st implemented">{L('Speaks', 'Spricht')}</span></li>)}</ul>
         </section>,
       };
     }
@@ -154,53 +169,57 @@ function renderBody(t: Title): Body {
       const p = profile.principles[Number(t.ref)];
       return {
         kicker: t.kicker, main: <p className="lead">{p.text}</p>,
-        sections: <Steps title="All principles" items={profile.principles.map(x => ({ t: x.title, d: x.text }))} />,
+        sections: <Steps title={L('How I work', 'Wie ich arbeite')} items={profile.principles.map(x => ({ t: x.title, d: x.text }))} />,
       };
     }
     case 'roadmap':
       return {
-        kicker: 'Roadmap', main: <><p className="lead">{t.title}</p><p>{profile.careerDirection}</p></>,
-        sections: <section className="modal-section"><h3>Roadmap</h3>
-          <ul className="status-list">{profile.objectives.map(o => <li key={o.text}>{o.text}<span className={`st ${o.done ? 'implemented' : 'lab'}`}>{o.done ? 'Done' : 'In progress'}</span></li>)}</ul>
+        kicker: L('Roadmap', 'Ziele'), main: <><p className="lead">{t.title}</p><p>{profile.careerDirection}</p></>,
+        sections: <section className="modal-section"><h3>{L('Milestones', 'Meilensteine')}</h3>
+          <ul className="status-list">{profile.objectives.map(o => <li key={o.text}>{o.text}<span className={`st ${o.done ? 'implemented' : 'lab'}`}>{o.done ? L('Done', 'Erreicht') : L('Next', 'Als Nächstes')}</span></li>)}</ul>
         </section>,
       };
     case 'about': {
       const edu = profile.education.filter(e => real(e.title));
       return {
         kicker: profile.headline,
+        facts: [...profile.achievements.map(a => a.split(' · ')[0]), profile.languages.map(l => l.name).join(' · '), L('RHCSA certified', 'RHCSA-zertifiziert')],
         meta: <><span className="live">{profile.availability}</span><span>{profile.links.location}</span></>,
         main: <><p className="lead">{profile.intro}</p><p>{profile.valueProposition} {profile.focus}</p><p>{profile.careerDirection}</p></>,
-        side: <Side rows={[['Interests', realList(profile.interests).join(', ')], ['Strengths', profile.subHeadline.replace(/\|/g, '·')]]} />,
-        cta: <CvLink className="btn" label="Résumé" icon />,
+        side: <Side rows={[[L('Interests', 'Interessen'), realList(profile.interests).join(', ')], [L('Languages', 'Sprachen'), profile.languages.map(l => l.name).join(', ')]]} />,
+        cta: <CvLink className="btn" label={resume} icon />,
         sections: <>
-          <Steps title="How I work" items={profile.principles.map(x => ({ t: x.title, d: x.text }))} />
-          {edu.length > 0 && <Steps title="Education" items={edu.map(e => ({ t: e.title, d: [e.place, e.period].filter(Boolean).join(' · ') }))} />}
-          {profile.achievements.length > 0 && <Steps title="Achievements" items={profile.achievements.map(a => ({ t: a }))} />}
+          <Steps title={L('How I work', 'Wie ich arbeite')} items={profile.principles.map(x => ({ t: x.title, d: x.text }))} />
+          {edu.length > 0 && <Steps title={L('Education', 'Ausbildung')} items={edu.map(e => ({ t: e.title, d: [e.place, e.period].filter(Boolean).join(' · ') }))} />}
+          {profile.achievements.length > 0 && <Steps title={L('Achievements', 'Erfolge')} items={profile.achievements.map(a => ({ t: a }))} />}
         </>,
       };
     }
     case 'contact':
       return {
-        kicker: 'Contact', meta: <span className="live">{profile.availability}</span>,
+        kicker: L('Contact', 'Kontakt'),
+        facts: [profile.availability, L('English or German', 'Deutsch oder Englisch')],
+        meta: <span className="live">{profile.availability}</span>,
         main: <><p className="lead">{profile.tagline}</p><ContactLinks /></>,
-        cta: <CvLink className="btn" label="Résumé" icon />,
+        cta: <CvLink className="btn" label={resume} icon />,
       };
     case 'drive':
       return {
-        kicker: 'Interactive',
-        meta: <><span className="box">WebGL</span><span>Keyboard or on-screen touch buttons</span></>,
+        kicker: L('Interactive', 'Interaktiv'),
+        facts: [L('On-call incident game', 'Bereitschafts-Spiel'), L('About 2 minutes', 'Etwa 2 Minuten')],
         main: <p className="lead">{t.blurb}</p>,
-        side: <Side rows={[['Controls', 'WASD / arrows, Space to brake, R to reset'], ['Built with', 'Three.js, cannon-es']]} />,
+        side: <Side rows={[[L('Controls', 'Steuerung'), L('WASD / arrows or the on-screen buttons', 'WASD / Pfeiltasten oder die Tasten am Bildschirm')], [L('Built with', 'Gebaut mit'), 'Three.js, cannon-es']]} />,
       };
   }
 }
 
 function SkillGrid({ names }: { names: { name: string; level: keyof typeof levelLabel }[] }) {
-  return <div className="skill-grid">{names.map(s => <span key={s.name}>{s.name}<i className={`level-chip ${s.level}`}>{s.level === 'pro' ? 'Work' : s.level === 'lab' ? 'Lab' : 'Learning'}</i></span>)}</div>;
+  const short = { pro: L('Work', 'Beruf'), lab: L('Lab', 'Labor'), learn: L('Learning', 'Lernen') };
+  return <div className="skill-grid">{names.map(s => <span key={s.name}>{s.name}<i className={`level-chip ${s.level}`}>{short[s.level]}</i></span>)}</div>;
 }
 
 function evidence(level: keyof typeof levelLabel, name: string) {
-  if (level === 'pro') return `I've used ${name} in my professional work, on production systems.`;
-  if (level === 'lab') return `I've built with ${name} in my own lab projects, documented and labelled as lab work.`;
-  return `${name} is on my current learning track. I'm not claiming production experience with it yet.`;
+  if (level === 'pro') return L(`I’ve used ${name} in my professional work, on production systems.`, `${name} habe ich beruflich eingesetzt, auf Produktivsystemen.`);
+  if (level === 'lab') return L(`I’ve built with ${name} in my own projects, and I label it as lab work.`, `Mit ${name} habe ich in eigenen Projekten gearbeitet; das kennzeichne ich als Laborerfahrung.`);
+  return L(`${name} is what I’m learning right now. I’m not claiming production experience with it yet.`, `${name} lerne ich gerade. Produktiverfahrung beanspruche ich dafür noch nicht.`);
 }

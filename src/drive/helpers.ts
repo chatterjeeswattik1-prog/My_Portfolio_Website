@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { L } from '../i18n';
 
 export const PALETTE = {
   sky: 0xf1e4cb,
@@ -251,7 +252,7 @@ export function videoWallTexture(name: string, title: string, line: string, inci
   ctx.fillStyle = '#000'; for (let x = 512; x < 2048; x += 512) ctx.fillRect(x - 3, 0, 6, 512);
   if (incident) { ctx.fillStyle = 'rgba(255,40,40,.16)'; ctx.fillRect(0, 0, 2048, 512); }
   ctx.fillStyle = incident ? '#ff5a5a' : '#5eead4'; ctx.font = `600 34px ${BODY_FONT}`; ctx.textBaseline = 'top';
-  ctx.fillText(incident ? '● INCIDENT IN PROGRESS · INC-3107 · PRODUCTION DOWN' : '● ALL SYSTEMS OPERATIONAL', 70, 60);
+  ctx.fillText(incident ? L('● INCIDENT IN PROGRESS · INC-3107 · PRODUCTION DOWN', '● STÖRUNG · INC-3107 · PRODUKTION AUSGEFALLEN') : L('● ALL SYSTEMS OPERATIONAL', '● ALLE SYSTEME IN BETRIEB'), 70, 60);
   ctx.fillStyle = '#ffffff'; ctx.font = `800 150px ${BODY_FONT}`;
   ctx.fillText(name, 66, 120);
   ctx.fillStyle = '#9fb3c8'; ctx.font = `500 52px ${BODY_FONT}`;

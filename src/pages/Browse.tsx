@@ -4,17 +4,19 @@ import { profile } from '../content/profile';
 import { experience } from '../content/experience';
 import { projects } from '../content/projects';
 import { skills, type Level } from '../content/skills';
-import { certifications, certStatusLabel } from '../content/certifications';
+import { certifications } from '../content/certifications';
 import { real, realList, realLink } from '../lib/content';
 import { usePagePolish } from '../lib/fx';
+import { L } from '../i18n';
 import Console from '../components/Console';
 import Avatar from '../components/Avatar';
 import Diagram from '../components/Diagram';
 import DetailModal from '../components/DetailModal';
+import LangSwitch from '../components/LangSwitch';
 import Unit, { Leds, Tape } from '../components/rack/Unit';
 import { Lcd, Bays, Vent, Handle, Power, Screws } from '../components/rack/Hardware';
 import { CvLink, ExtLink, CV_READY, T } from '../components/Links';
-import { IconCube, IconMail, IconLinkedin, IconGithub, IconArrow, IconDownload, IconCheck } from '../components/Icons';
+import { IconCube, IconMail, IconLinkedin, IconGithub, IconArrow, IconDownload, IconCheck, IconMenu, IconClose } from '../components/Icons';
 
 interface Props {
   profileId: ProfileId;
@@ -25,19 +27,25 @@ interface Props {
 }
 
 const GROUPS: Record<SectionKey, { title: string; note: string }> = {
-  experience: { title: 'Experience', note: "Where I've worked and what I'm responsible for" },
-  projects: { title: 'Projects', note: "Things I've designed and built" },
-  skills: { title: 'Skills', note: 'What I work with, and how I have used it' },
-  certs: { title: 'Certifications', note: 'Industry certifications' },
-  about: { title: 'About me', note: 'Who I am and how I work' },
+  experience: { title: L('Experience', 'Erfahrung'), note: L('Where I’ve made an impact', 'Wo ich etwas bewegt habe') },
+  projects: { title: L('Projects', 'Projekte'), note: L('Things I’ve designed and built', 'Was ich entworfen und gebaut habe') },
+  skills: { title: L('Skills', 'Skills'), note: L('What I work with, and where I’ve used it', 'Womit ich arbeite und wo ich es eingesetzt habe') },
+  certs: { title: L('Certification & languages', 'Zertifizierung & Sprachen'), note: L('Certified by Red Hat · works in English and German', 'Von Red Hat zertifiziert · arbeitet auf Deutsch und Englisch') },
+  about: { title: L('About me', 'Über mich'), note: L('Who I am and how I work', 'Wer ich bin und wie ich arbeite') },
 };
 const LEVELS: { id: Level; label: string }[] = [
-  { id: 'pro', label: 'Used at work' },
-  { id: 'lab', label: 'Built with it in my own lab' },
-  { id: 'learn', label: 'Learning it now' },
+  { id: 'pro', label: L('Used at work', 'Im Beruf eingesetzt') },
+  { id: 'lab', label: L('Built with it in my own lab', 'In eigenen Projekten genutzt') },
+  { id: 'learn', label: L('Learning it now', 'Lerne ich gerade') },
+];
+/** The impact numbers, straight from the CV. */
+const IMPACT = [
+  { big: '0', unit: L('min', 'Min.'), text: L('of downtime to date at Alcove Realty', 'Ausfallzeit bisher bei Alcove Realty'), tone: 'green' as const },
+  { big: '1', unit: L('day', 'Tag'), text: L('to move the whole system from Windows Server to Linux, with zero downtime', 'für den kompletten Umzug von Windows Server auf Linux, ohne Ausfall'), tone: 'green' as const },
+  { big: '0', unit: L('bytes', 'Bytes'), text: L('of data lost recovering from a catastrophic system failure', 'Datenverlust bei der Wiederherstellung nach einem Totalausfall'), tone: 'green' as const },
+  { big: '0', unit: L('left', 'übrig'), text: L('plain-text passwords after modernising a legacy environment', 'Klartext-Passwörter nach der Modernisierung einer Altumgebung'), tone: 'amber' as const },
 ];
 const hVar = (h: number) => ({ ['--h' as string]: h } as React.CSSProperties);
-const issuer = (short: string) => (/^RH/i.test(short) ? 'Red Hat' : /^AWS/i.test(short) ? 'Amazon Web Services' : 'Certification');
 
 /** 1U cable manager: separates groups and carries the section title. */
 const GroupBar = ({ label, note }: { label: string; note: string }) => (
@@ -52,6 +60,7 @@ export default function Browse({ profileId, onSwitchProfile, openId, onOpenChang
   const me = profileById(profileId) ?? PROFILES[0];
   const [solid, setSolid] = useState(false);
   const [menu, setMenu] = useState(false);
+  const [sheet, setSheet] = useState(false);
   const menuRef = useRef<HTMLDivElement>(null);
   usePagePolish();
 
@@ -63,19 +72,24 @@ export default function Browse({ profileId, onSwitchProfile, openId, onOpenChang
   }, []);
   useEffect(() => {
     if (!menu) return;
-    const close = (e: MouseEvent) => { if (!menuRef.current?.contains(e.target as Node)) setMenu(false); };
-    document.addEventListener('mousedown', close);
-    return () => document.removeEventListener('mousedown', close);
+    const close = (e: Event) => { if (!menuRef.current?.contains(e.target as Node)) setMenu(false); };
+    document.addEventListener('pointerdown', close);
+    return () => document.removeEventListener('pointerdown', close);
   }, [menu]);
+  useEffect(() => {
+    document.body.style.overflow = sheet ? 'hidden' : '';
+    return () => { document.body.style.overflow = ''; };
+  }, [sheet]);
 
   const current = openId ? byId(openId) : undefined;
-  const contact = () => onOpenChange('contact:me');
-  const jump = (key: string) => document.getElementById(`grp-${key}`)?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  const contact = () => { setSheet(false); onOpenChange('contact:me'); };
+  const jump = (key: string) => { setSheet(false); document.getElementById(`grp-${key}`)?.scrollIntoView({ behavior: 'smooth', block: 'start' }); };
   const [lineA, lineB] = profile.heroLine;
   const email = realLink(profile.links.email);
   const certified = certifications.filter(c => c.status === 'certified').map(c => c.short);
   const allSkills = skills.flatMap(g => g.skills);
   const count = (l: Level) => allSkills.filter(s => s.level === l).length;
+  const resume = L('Résumé', 'Lebenslauf');
 
   const groups: Record<SectionKey, () => ReactNode> = {
     experience: () => (
@@ -84,26 +98,26 @@ export default function Browse({ profileId, onSwitchProfile, openId, onOpenChang
         {experience.map((x, i) => {
           const tech = realList(x.technologies);
           return (
-            <Unit key={x.id} u={4} pos="" label={`${x.company}, ${real(x.role) ?? 'role'}`} className="card-unit xp"
+            <Unit key={x.id} u={4} pos="" label={`${x.company}, ${x.role}`} className="card-unit xp"
               face={<>
                 <Handle side="l" /><Handle side="r" />
                 <Vent className="top" /><Vent className="bottom" />
                 <div className="xp-when bezel">
                   <div className="bezel-top"><Tape>Node-{String(i + 1).padStart(2, '0')}</Tape><Power on={x.current} /></div>
-                  <Lcd tone={x.current ? 'green' : 'blue'} lines={[x.current ? '● ACTIVE' : '○ ARCHIVED', real(x.period) ? <T>{x.period}</T> : x.current ? 'CURRENT ROLE' : 'PREVIOUS ROLE']} />
+                  <Lcd tone={x.current ? 'green' : 'blue'} lines={[x.current ? L('● ACTIVE', '● AKTIV') : L('○ COMPLETED', '○ ABGESCHLOSSEN'), <T key="p">{x.period}</T>]} />
                   <Bays n={4} active={x.current} />
-                  <span className={`state ${x.current ? 'on' : ''}`}><Leds leds={[{ c: x.current ? 'green' : 'blue', blink: x.current ? 'slow' : undefined }]} />{x.current ? 'Current role' : 'Previous role'}</span>
+                  <span className={`state ${x.current ? 'on' : ''}`}><Leds leds={[{ c: x.current ? 'green' : 'blue', blink: x.current ? 'slow' : undefined }]} />{x.current ? L('Current role', 'Aktuelle Rolle') : L('Previous role', 'Vorherige Rolle')}</span>
                 </div>
                 <div className="xp-body">
                   <h3>{x.company}</h3>
                   {real(x.role) && <div className="xp-role"><T>{x.role}</T></div>}
                   <p><T>{x.summary}</T></p>
-                  {x.results.length > 0 && <ul className="xp-wins" aria-label="Highlights">{x.results.map(r => <li key={r}><Leds leds={[{ c: 'green' }]} />{r}</li>)}</ul>}
+                  {x.results.length > 0 && <ul className="xp-wins" aria-label={L('Impact', 'Wirkung')}>{x.results.map(r => <li key={r}><Leds leds={[{ c: 'green' }]} />{r}</li>)}</ul>}
                   <ul className="xp-points">{realList(x.responsibilities).slice(0, 4).map(r => <li key={r}><T>{r}</T></li>)}</ul>
                 </div>
                 <div className="xp-side">
-                  {tech.length > 0 && <><span className="side-k">Tools</span><div className="chips">{tech.map(s => <span key={s}>{s}</span>)}</div></>}
-                  <button className="link-btn" onClick={() => onOpenChange(experienceTitles[i].id)}>More about this role <IconArrow /></button>
+                  {tech.length > 0 && <><span className="side-k">{L('Tools', 'Werkzeuge')}</span><div className="chips">{tech.map(s => <span key={s}>{s}</span>)}</div></>}
+                  <button className="link-btn" onClick={() => onOpenChange(experienceTitles[i].id)}>{L('More about this role', 'Mehr zu dieser Rolle')} <IconArrow /></button>
                 </div>
               </>}
             />
@@ -117,7 +131,7 @@ export default function Browse({ profileId, onSwitchProfile, openId, onOpenChang
         {projects.map((p, i) => {
           const built = p.architecture.filter(a => a.status === 'implemented').length;
           const live = built > 0;
-          const liveLabel = built === p.architecture.length ? 'Running in production' : 'Partly in production';
+          const liveLabel = built === p.architecture.length ? L('Running in production', 'Im Produktivbetrieb') : L('Partly in production', 'Teilweise produktiv');
           return (
             <Unit key={p.id} u={4} pos="" label={p.title} className="card-unit pj"
               face={<>
@@ -125,19 +139,19 @@ export default function Browse({ profileId, onSwitchProfile, openId, onOpenChang
                 <Vent className="top" /><Vent className="bottom" />
                 <div className="pj-bezel">
                   <div className="bezel-top"><Tape>SVC-{p.number}</Tape><Leds leds={[{ c: live ? 'green' : 'blue', blink: 'slow' }, { c: 'amber', blink: 'activity' }, { c: 'green' }]} /></div>
-                  <button className="pj-screen" onClick={() => onOpenChange(projectTitles[i].id)} aria-label={`${p.title}: see how it works`}>
+                  <button className="pj-screen" onClick={() => onOpenChange(projectTitles[i].id)} aria-label={`${p.title}: ${L('see how it works', 'so funktioniert es')}`}>
                     <Diagram kind={p.diagram} compact />
                   </button>
-                  <div className="bezel-foot"><Lcd tone={live ? 'green' : 'blue'} lines={[live ? 'PROD · HEALTHY' : 'LAB · VERIFIED']} /><Power on /></div>
+                  <div className="bezel-foot"><Lcd tone={live ? 'green' : 'blue'} lines={[live ? L('PROD · HEALTHY', 'PRODUKTIV · OK') : L('LAB · VERIFIED', 'LABOR · GEPRÜFT')]} /><Power on /></div>
                 </div>
                 <div className="pj-body">
-                  <span className={`state ${live ? 'on' : 'lab'}`}><Leds leds={[{ c: live ? 'green' : 'blue', blink: 'slow' }]} />{live ? liveLabel : 'Built and tested in my lab'}</span>
+                  <span className={`state ${live ? 'on' : 'lab'}`}><Leds leds={[{ c: live ? 'green' : 'blue', blink: 'slow' }]} />{live ? liveLabel : L('Built and tested in my lab', 'Im eigenen Labor gebaut und getestet')}</span>
                   <h3>{p.title}</h3>
                   <p className="pj-what">{p.businessView}</p>
                   <p className="pj-why">{p.whyItMatters}</p>
                   <div className="pj-foot">
                     <div className="chips">{p.technologies.slice(0, 5).map(s => <span key={s}>{s}</span>)}</div>
-                    <button className="link-btn" onClick={() => onOpenChange(projectTitles[i].id)}>See how it works <IconArrow /></button>
+                    <button className="link-btn" onClick={() => onOpenChange(projectTitles[i].id)}>{L('See how it works', 'So funktioniert es')} <IconArrow /></button>
                   </div>
                 </div>
               </>}
@@ -149,13 +163,16 @@ export default function Browse({ profileId, onSwitchProfile, openId, onOpenChang
     skills: () => (
       <div id="grp-skills" key="skills">
         <GroupBar label={GROUPS.skills.title} note={GROUPS.skills.note} />
-        <Unit u={6} pos="" label="Skills" className="card-unit sk"
+        <Unit u={6} pos="" label={GROUPS.skills.title} className="card-unit sk"
           face={<>
             <Handle side="l" /><Handle side="r" />
             <div className="sk-top">
-              <Lcd lines={[`${count('pro')} PROD · ${count('lab')} LAB · ${count('learn')} LEARNING`]} />
-              <p className="sk-summary"><b>{count('pro')}</b> skills I've used at work · <b>{count('lab')}</b> I've built with in my own lab · <b>{count('learn')}</b> I'm learning now</p>
-              <ul className="sk-legend" aria-label="Legend">{LEVELS.map(l => <li key={l.id}><i className={`sk-dot ${l.id}`} />{l.label}</li>)}</ul>
+              <Lcd lines={[`${count('pro')} ${L('PROD', 'BERUF')} · ${count('lab')} ${L('LAB', 'LABOR')} · ${count('learn')} ${L('LEARNING', 'LERNEN')}`]} />
+              <p className="sk-summary">{L(
+                <><b>{count('pro')}</b> skills I’ve used at work · <b>{count('lab')}</b> I’ve built with in my own lab · <b>{count('learn')}</b> I’m learning now</>,
+                <><b>{count('pro')}</b> Skills im Beruf eingesetzt · <b>{count('lab')}</b> in eigenen Projekten genutzt · <b>{count('learn')}</b> lerne ich gerade</>,
+              )}</p>
+              <ul className="sk-legend" aria-label={L('Legend', 'Legende')}>{LEVELS.map(l => <li key={l.id}><i className={`sk-dot ${l.id}`} />{l.label}</li>)}</ul>
             </div>
             <div className="sk-board">
               {skills.map((g, gi) => (
@@ -173,21 +190,36 @@ export default function Browse({ profileId, onSwitchProfile, openId, onOpenChang
     certs: () => (
       <div id="grp-certs" key="certs">
         <GroupBar label={GROUPS.certs.title} note={GROUPS.certs.note} />
-        <Unit u={4} pos="" label="Certifications" className="card-unit ct"
+        <Unit u={4} pos="" label={GROUPS.certs.title} className="card-unit ct"
           face={
             <div className="ct-row">
               {certifications.map(c => (
-                <button key={c.short} className={`cert-card ${c.status}`} onClick={() => onOpenChange(`cert:${c.short.toLowerCase().replace(/[^a-z0-9]+/g, '-')}`)}>
+                <button key={c.short} className="cert-card certified" onClick={() => onOpenChange(`cert:${c.short.toLowerCase().replace(/[^a-z0-9]+/g, '-')}`)}>
                   <Screws />
-                  <span className="cert-seal" aria-hidden>{c.status === 'certified' ? <IconCheck /> : <span className="keyhole" />}</span>
-                  <span className="cert-issuer">{issuer(c.short)}</span>
+                  <span className="cert-seal" aria-hidden><IconCheck /></span>
+                  <span className="cert-issuer">{c.issuer}</span>
                   <span className="cert-short">{c.short}</span>
                   <span className="cert-name">{c.name}</span>
                   <span className="cert-foot">
-                    <span className={`cert-status ${c.status}`}><Leds leds={[{ c: c.status === 'certified' ? 'green' : c.status === 'in-progress' ? 'amber' : 'off', blink: c.status === 'in-progress' ? 'slow' : undefined }]} />{c.status === 'certified' ? 'Earned' : certStatusLabel[c.status]}</span>
-                    <Lcd tone={c.status === 'certified' ? 'green' : c.status === 'in-progress' ? 'amber' : 'blue'} lines={[c.status === 'certified' ? 'KEY VALID' : c.status === 'in-progress' ? 'ENROLLING' : 'STANDBY']} />
+                    <span className="cert-status certified"><Leds leds={[{ c: 'green' }]} />{L('Certified', 'Zertifiziert')}</span>
+                    <Lcd lines={[L('KEY VALID', 'SCHLÜSSEL GÜLTIG')]} />
                   </span>
                 </button>
+              ))}
+              {profile.languages.map(lang => (
+                <div key={lang.native} className="cert-card lang-card">
+                  <Screws />
+                  <span className="cert-seal lang-seal" aria-hidden>{lang.native.slice(0, 2).toUpperCase()}</span>
+                  <span className="cert-issuer">{L('Language', 'Sprache')}</span>
+                  <span className="cert-short" lang={lang.native === 'Deutsch' ? 'de' : 'en'}>{lang.native}</span>
+                  <span className="cert-name">{lang.native === 'Deutsch'
+                    ? L('I speak German, and this whole portfolio is available in Deutsch.', 'Ich spreche Deutsch, und dieses gesamte Portfolio gibt es auf Deutsch.')
+                    : L('My working language for documentation and teams.', 'Meine Arbeitssprache für Dokumentation und Teams.')}</span>
+                  <span className="cert-foot">
+                    <span className="cert-status certified"><Leds leds={[{ c: 'green' }]} />{lang.native === 'Deutsch' ? L('Speaks German', 'Spricht Deutsch') : L('Speaks English', 'Spricht Englisch')}</span>
+                    <Lcd tone="blue" lines={[lang.native === 'Deutsch' ? 'DE · OK' : 'EN · OK']} />
+                  </span>
+                </div>
               ))}
             </div>
           }
@@ -197,18 +229,19 @@ export default function Browse({ profileId, onSwitchProfile, openId, onOpenChang
     about: () => (
       <div id="grp-about" key="about">
         <GroupBar label={GROUPS.about.title} note={GROUPS.about.note} />
-        <Unit u={4} pos="" label="About me" className="card-unit ab"
+        <Unit u={4} pos="" label={GROUPS.about.title} className="card-unit ab"
           face={<>
             <Handle side="l" /><Handle side="r" />
             <div className="ab-monitor">
               <div className="ab-screen">
                 <div className="ab-lead">
-                  <span className="ab-prompt">~/about-me</span>
+                  <span className="ab-prompt">~/{L('about-me', 'ueber-mich')}</span>
                   <p>{profile.intro}</p>
                   <p className="ab-sub">{profile.valueProposition} {profile.careerDirection}</p>
                   <div className="ab-facts">
-                    <div><span className="side-k">Education</span>{profile.education.map(e => <p key={e.title}><b>{e.title}</b><br />{[e.place, e.period].filter(Boolean).join(' · ')}</p>)}</div>
-                    <div><span className="side-k">Achievements</span>{profile.achievements.map(a => <p key={a}><b>{a}</b></p>)}</div>
+                    <div><span className="side-k">{L('Education', 'Ausbildung')}</span>{profile.education.map(e => <p key={e.title}><b>{e.title}</b><br />{[e.place, e.period].filter(Boolean).join(' · ')}</p>)}</div>
+                    <div><span className="side-k">{L('Achievements', 'Erfolge')}</span>{profile.achievements.map(a => <p key={a}><b>{a}</b></p>)}</div>
+                    <div><span className="side-k">{L('Languages', 'Sprachen')}</span><p><b>{profile.languages.map(l => l.name).join(' · ')}</b></p></div>
                   </div>
                 </div>
                 <div className="ab-principles">
@@ -227,18 +260,20 @@ export default function Browse({ profileId, onSwitchProfile, openId, onOpenChang
     <div className="page-in dc">
       <div className="hall" aria-hidden><div className="hall-rack l" /><div className="hall-rack r" /></div>
 
-      <header className={`nav${solid ? ' solid' : ''}`}>
-        <a className="wordmark" href="#/" onClick={e => { e.preventDefault(); window.scrollTo({ top: 0, behavior: 'smooth' }); }}>
-          <span className="mark" aria-hidden>{profile.initials}</span>{profile.name}
+      <header className={`nav${solid || sheet ? ' solid' : ''}`}>
+        <button className="nav-burger" aria-label={sheet ? L('Close menu', 'Menü schließen') : L('Open menu', 'Menü öffnen')} aria-expanded={sheet} onClick={() => setSheet(s => !s)}>{sheet ? <IconClose /> : <IconMenu />}</button>
+        <a className="wordmark" href="#/" onClick={e => { e.preventDefault(); setSheet(false); window.scrollTo({ top: 0, behavior: 'smooth' }); }}>
+          <span className="mark" aria-hidden>{profile.initials}</span><span className="wm-name">{profile.name}</span>
         </a>
         <ul className="nav-links">
           {me.sections.map(k => <li key={k}><button onClick={() => jump(k)}>{GROUPS[k].title}</button></li>)}
         </ul>
         <div className="nav-right">
-          <button className="nav-tour" onClick={onDrive}><IconCube />Interactive tour</button>
-          <button className="btn small" onClick={contact}>Contact</button>
+          <LangSwitch className="nav-lang" />
+          <button className="nav-tour" onClick={onDrive}><IconCube />{L('Interactive tour', 'Interaktive Tour')}</button>
+          <button className="btn small" onClick={contact}>{L('Contact', 'Kontakt')}</button>
           <div className="nav-profile-wrap" ref={menuRef}>
-            <button className="nav-profile" aria-haspopup="menu" aria-expanded={menu} onClick={() => setMenu(m => !m)} aria-label={`Viewing as ${me.name}. Switch`}>
+            <button className="nav-profile" aria-haspopup="menu" aria-expanded={menu} onClick={() => setMenu(m => !m)} aria-label={`${L('Viewing as', 'Ansicht als')} ${me.name}`}>
               <Avatar hue={me.hue} face={me.face} /><span className="caret" aria-hidden>▾</span>
             </button>
             {menu && (
@@ -247,12 +282,26 @@ export default function Browse({ profileId, onSwitchProfile, openId, onOpenChang
                   <button key={p.id} role="menuitem" onClick={() => { setMenu(false); onSwitchProfile(p.id); }}><Avatar hue={p.hue} face={p.face} />{p.name}</button>
                 ))}
                 <hr />
-                <button role="menuitem" onClick={() => { setMenu(false); onSwitchProfile(); }}>Change who's viewing</button>
+                <button role="menuitem" onClick={() => { setMenu(false); onSwitchProfile(); }}>{L('Change who’s viewing', 'Ansicht wechseln')}</button>
               </div>
             )}
           </div>
         </div>
       </header>
+
+      {/* mobile menu sheet */}
+      <div className={`nav-sheet${sheet ? ' open' : ''}`} aria-hidden={!sheet}>
+        <nav aria-label={L('Sections', 'Bereiche')}>
+          {me.sections.map(k => <button key={k} tabIndex={sheet ? 0 : -1} onClick={() => jump(k)}>{GROUPS[k].title}<IconArrow /></button>)}
+          <button tabIndex={sheet ? 0 : -1} onClick={contact}>{L('Contact', 'Kontakt')}<IconArrow /></button>
+        </nav>
+        <div className="sheet-actions">
+          <button className="btn primary" tabIndex={sheet ? 0 : -1} onClick={() => { setSheet(false); onDrive(); }}><IconCube />{L('Play the interactive tour', 'Interaktive Tour spielen')}</button>
+          <CvLink className="btn" label={resume} icon />
+          <div className="sheet-lang"><span>{L('Language', 'Sprache')}</span><LangSwitch /></div>
+          <button className="btn ghost" tabIndex={sheet ? 0 : -1} onClick={() => { setSheet(false); onSwitchProfile(); }}>{L('Change who’s viewing', 'Ansicht wechseln')}</button>
+        </div>
+      </div>
 
       <main id="main" className="rack-wrap">
         <div className="rack">
@@ -261,7 +310,7 @@ export default function Browse({ profileId, onSwitchProfile, openId, onOpenChang
             <span className="rail l" aria-hidden /><span className="rail r" aria-hidden />
 
             {/* the controller: identity and the live deploy console */}
-            <section className="unit hero-unit" style={hVar(8)} aria-label="Introduction">
+            <section className="unit hero-unit" style={hVar(8)} aria-label={L('Introduction', 'Einleitung')}>
               <div className="unit-row">
                 <span className="ear l" aria-hidden />
                 <div className="face hero-face">
@@ -272,18 +321,39 @@ export default function Browse({ profileId, onSwitchProfile, openId, onOpenChang
                     <div className="hero-meta">
                       <span className="live">{profile.availability}</span>
                       <span>{profile.links.location}</span>
-                      {certified.length > 0 && <span>{certified.join(' · ')} certified</span>}
-                      {profile.achievements.map(a => <span key={a} className="award">{a.split(' · ')[0]} finalist</span>)}
+                      {certified.length > 0 && <span>{certified.join(' · ')} {L('certified', 'zertifiziert')}</span>}
+                      <span>{L('English & Deutsch', 'Deutsch & Englisch')}</span>
+                      <span className="award">{L('Smart India Hackathon 2025 finalist', 'Finalist Smart India Hackathon 2025')}</span>
                     </div>
                     <div className="hero-cta">
-                      <button className="btn primary" onClick={contact}><IconMail />Get in touch</button>
-                      <CvLink className="btn" label="Résumé" icon />
-                      <button className="btn" onClick={onDrive}><IconCube />Interactive tour</button>
+                      <button className="btn primary" onClick={contact}><IconMail />{L('Get in touch', 'Kontakt aufnehmen')}</button>
+                      <CvLink className="btn" label={resume} icon />
+                      <button className="btn" onClick={onDrive}><IconCube />{L('Interactive tour', 'Interaktive Tour')}</button>
                     </div>
                   </div>
                   <div className="lcd-wrap">
                     <div className="lcd"><Console /></div>
-                    <p className="lcd-caption"><Leds leds={[{ c: 'green', blink: 'slow' }]} />Live: this website deploying itself through the automated pipeline I built.</p>
+                    <p className="lcd-caption"><Leds leds={[{ c: 'green', blink: 'slow' }]} />{L('Live: this website deploying itself through the automated pipeline I built.', 'Live: diese Website rollt sich selbst über die von mir gebaute Pipeline aus.')}</p>
+                  </div>
+                </div>
+                <span className="ear r" aria-hidden />
+              </div>
+            </section>
+
+            {/* proof in production: the impact numbers */}
+            <section className="unit card-unit impact" style={hVar(3)} aria-label={L('Proof in production', 'Belege aus dem Betrieb')} data-reveal>
+              <div className="unit-row">
+                <span className="ear l" aria-hidden />
+                <div className="face">
+                  <Handle side="l" /><Handle side="r" />
+                  <div className="impact-head"><Tape>{L('Proof in production', 'Belege aus dem Betrieb')}</Tape><span className="f-dim">{L('Results at Alcove Realty, from my CV', 'Ergebnisse bei Alcove Realty, laut Lebenslauf')}</span></div>
+                  <div className="impact-grid">
+                    {IMPACT.map(m => (
+                      <div key={m.text} className={`impact-tile ${m.tone}`}>
+                        <span className="impact-num"><b>{m.big}</b><small>{m.unit}</small></span>
+                        <span className="impact-text">{m.text}</span>
+                      </div>
+                    ))}
                   </div>
                 </div>
                 <span className="ear r" aria-hidden />
@@ -294,21 +364,21 @@ export default function Browse({ profileId, onSwitchProfile, openId, onOpenChang
 
             <Blank />
 
-            <section className="unit uplink" style={hVar(3)} aria-label="Contact" id="grp-contact" data-reveal>
+            <section className="unit uplink" style={hVar(3)} aria-label={L('Contact', 'Kontakt')} id="grp-contact" data-reveal>
               <div className="unit-row">
                 <span className="ear l" aria-hidden />
                 <div className="face">
                   <Handle side="l" /><Handle side="r" />
                   <span className="f-main">
-                    <span className="up-head"><Tape>Contact · Uplink</Tape><Lcd lines={['LINK UP · ACCEPTING CONNECTIONS']} /></span>
-                    <span className="up-title">Let's work together</span>
-                    <span className="f-dim">{profile.availability}. Email is the fastest way to reach me.</span>
+                    <span className="up-head"><Tape>{L('Contact · Uplink', 'Kontakt · Uplink')}</Tape><Lcd lines={[L('LINK UP · ACCEPTING CONNECTIONS', 'VERBUNDEN · BEREIT')]} /></span>
+                    <span className="up-title">{L('Let’s keep your production boring.', 'Lassen Sie uns Ihre Produktion langweilig halten.')}</span>
+                    <span className="f-dim">{profile.availability}. {L('Email is the fastest way to reach me, in English or German.', 'Am schnellsten per E-Mail, auf Deutsch oder Englisch.')}</span>
                   </span>
                   <span className="uplinks">
-                    <button className="uport" onClick={contact}><Leds leds={[{ c: 'green', blink: 'activity' }]} /><IconMail />Email me</button>
+                    <button className="uport" onClick={contact}><Leds leds={[{ c: 'green', blink: 'activity' }]} /><IconMail />{L('Email me', 'E-Mail')}</button>
                     <ExtLink href={profile.links.linkedin} className="uport" label="LinkedIn"><Leds leds={[{ c: 'green', blink: 'activity' }]} /><IconLinkedin />LinkedIn</ExtLink>
                     <ExtLink href={profile.links.github} className="uport" label="GitHub"><Leds leds={[{ c: 'green', blink: 'activity' }]} /><IconGithub />GitHub</ExtLink>
-                    {CV_READY && <a className="uport" href={profile.links.cv} download><Leds leds={[{ c: 'green' }]} /><IconDownload />Résumé</a>}
+                    {CV_READY && <a className="uport" href={profile.links.cv} download><Leds leds={[{ c: 'green' }]} /><IconDownload />{resume}</a>}
                   </span>
                 </div>
                 <span className="ear r" aria-hidden />
@@ -332,9 +402,10 @@ export default function Browse({ profileId, onSwitchProfile, openId, onOpenChang
           {email && <a className="icon-btn" href={`mailto:${email}`} aria-label="Email"><IconMail /></a>}
           <ExtLink href={profile.links.linkedin} className="icon-btn" label="LinkedIn"><IconLinkedin /></ExtLink>
           <ExtLink href={profile.links.github} className="icon-btn" label="GitHub"><IconGithub /></ExtLink>
+          <LangSwitch />
         </div>
         <p>© {new Date().getFullYear()} {profile.name} · {profile.links.location}</p>
-        <p>Built with React and Three.js · deployed by Jenkins → Docker → Nginx · build <code>{__BUILD_SHA__}</code></p>
+        <p>{L('Built with React and Three.js · deployed by Jenkins → Docker → Nginx', 'Gebaut mit React und Three.js · ausgerollt über Jenkins → Docker → Nginx')} · build <code>{__BUILD_SHA__}</code></p>
       </footer>
 
       {current && <DetailModal t={current} onClose={() => onOpenChange(undefined)} />}

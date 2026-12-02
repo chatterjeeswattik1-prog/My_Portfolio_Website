@@ -10,6 +10,7 @@ import { real } from '../lib/content';
 import { topSkillTitles, skillGroupTitles } from '../data/catalog';
 import { Engine, thud, blip, audio } from '../lib/sound';
 import { FIX_SECONDS } from './mission';
+import { L } from '../i18n';
 import {
   PALETTE, mat, floorText, labelSprite, crateTexture, medalTexture, shieldShape, heartShape, extrude,
   seeded, rackFrontTexture, rackBackTexture, floorTexture, videoWallTexture, signTexture,
@@ -47,13 +48,13 @@ const projects = allProjects.slice(0, 3);
 /** Stations in the hall. Ids match src/data/catalog.ts and the mission in mission.ts. */
 function zoneList(): Zone[] {
   const z: Zone[] = [];
-  z.push({ id: 'about:me', x: 0, z: -22.5, r: 2.4, kicker: 'NOC', title: 'About me' });
-  if (job(0)) z.push({ id: `experience:${job(0).id}`, x: -14.5, z: -9, r: 2.3, kicker: real(job(0).role) ?? 'Experience', title: job(0).company });
-  if (job(1)) z.push({ id: `experience:${job(1).id}`, x: -14.5, z: 14.6, r: 2.3, kicker: real(job(1).role) ?? 'Experience', title: job(1).company });
-  projects.forEach((p, i) => z.push({ id: `project:${p.id}`, x: 7.7 + i * 7.3, z: -9, r: 2.3, kicker: `Project ${p.number}`, title: p.title }));
-  z.push({ id: 'cert:rhcsa', x: -21.5, z: 21.5, r: 2.4, kicker: 'Secure cage', title: certifications.map(c => c.short).join(' · ') });
-  if (skillGroupTitles[0]) z.push({ id: skillGroupTitles[0].id, x: 15.5, z: 20, r: 2.4, kicker: 'Test bench', title: 'Skills' });
-  z.push({ id: 'contact:me', x: 23.5, z: -23, r: 2.4, kicker: 'Core network', title: 'Contact' });
+  z.push({ id: 'about:me', x: 0, z: -22.5, r: 2.4, kicker: L('NOC', 'Leitstand'), title: L('About me', 'Über mich') });
+  if (job(0)) z.push({ id: `experience:${job(0).id}`, x: -14.5, z: -9, r: 2.3, kicker: real(job(0).role) ?? L('Experience', 'Erfahrung'), title: job(0).company });
+  if (job(1)) z.push({ id: `experience:${job(1).id}`, x: -14.5, z: 14.6, r: 2.3, kicker: real(job(1).role) ?? L('Experience', 'Erfahrung'), title: job(1).company });
+  projects.forEach((p, i) => z.push({ id: `project:${p.id}`, x: 7.7 + i * 7.3, z: -9, r: 2.3, kicker: `${L('Project', 'Projekt')} ${p.number}`, title: p.title }));
+  z.push({ id: 'cert:rhcsa', x: -21.5, z: 21.5, r: 2.4, kicker: L('Secure cage', 'Sicherheitskäfig'), title: certifications.map(c => c.short).join(' · ') });
+  if (skillGroupTitles[0]) z.push({ id: skillGroupTitles[0].id, x: 15.5, z: 20, r: 2.4, kicker: L('Test bench', 'Testbank'), title: L('Skills', 'Skills') });
+  z.push({ id: 'contact:me', x: 23.5, z: -23, r: 2.4, kicker: L('Core network', 'Kernnetz'), title: L('Contact', 'Kontakt') });
   return z;
 }
 
@@ -343,15 +344,15 @@ export class World {
 
     // floor markings
     const txt = (lines: string[], x: number, z: number, h = 1.4, alpha = 0.3) => { const t = floorText(lines, { height: h, alpha, color: '#9fb3c8' }); t.position.set(x, 0.015, z); this.scene.add(t); };
-    txt(['DRIVE WITH  W A S D  OR ARROWS', 'SPACE BRAKE  ·  SHIFT BOOST  ·  R RESET'], 0, 26.4, 0.62, 0.45);
-    txt(['LOADING BAY'], 0, 17.4, 1, 0.25);
-    txt(['COLD AISLE'], -24, -9, 1.1);
-    txt(['COLD AISLE'], 26.5, -9, 0.9);
-    txt(['HOT AISLE'], -24, 3, 1.1);
-    txt(['NOC'], -8, -24, 2);
-    txt(['CORE NETWORK'], 21, -27.6, 1);
-    txt(['SECURE CAGE'], -23, 13.6, 1);
-    txt(['TEST BENCH'], 22, 15, 1);
+    txt(L(['DRIVE WITH  W A S D  OR ARROWS', 'SPACE BRAKE  ·  SHIFT BOOST  ·  R RESET'], ['FAHREN MIT  W A S D  ODER PFEILTASTEN', 'LEERTASTE BREMSE  ·  SHIFT BOOST  ·  R RESET']), 0, 26.4, 0.62, 0.45);
+    txt([L('LOADING BAY', 'LADEZONE')], 0, 17.4, 1, 0.25);
+    txt([L('COLD AISLE', 'KALTGANG')], -24, -9, 1.1);
+    txt([L('COLD AISLE', 'KALTGANG')], 26.5, -9, 0.9);
+    txt([L('HOT AISLE', 'WARMGANG')], -24, 3, 1.1);
+    txt([L('NOC', 'LEITSTAND')], -8, -24, 2);
+    txt([L('CORE NETWORK', 'KERNNETZ')], 21, -27.6, 1);
+    txt([L('SECURE CAGE', 'SICHERHEITSKÄFIG')], -23, 13.6, 1);
+    txt([L('TEST BENCH', 'TESTBANK')], 22, 15, 1);
   }
 
   private buildRacks() {
@@ -579,7 +580,7 @@ export class World {
       const zone = this.zones.find(z => z.id === `experience:${x.id}`)!;
       const rack = this.stationRack(zone.x, i === 0 ? 0 : 2, x.company.toUpperCase(), x.current ? 0x3ee6c4 : 0x5aa9ff);
       // floating name plate above the rack, angled toward the camera
-      const sign = new THREE.Mesh(new THREE.PlaneGeometry(4.6, 1.44), new THREE.MeshBasicMaterial({ map: signTexture(x.company, real(x.role) ?? (x.current ? 'Current role' : 'Experience')), transparent: true, toneMapped: false, side: THREE.DoubleSide }));
+      const sign = new THREE.Mesh(new THREE.PlaneGeometry(4.6, 1.44), new THREE.MeshBasicMaterial({ map: signTexture(x.company, real(x.role) ?? (x.current ? L('Current role', 'Aktuelle Rolle') : L('Experience', 'Erfahrung'))), transparent: true, toneMapped: false, side: THREE.DoubleSide }));
       sign.position.set(rack.x, RACK.h + 1.3, rack.z + rack.face * 0.6);
       sign.rotation.set(-0.5, 0, 0);
       this.scene.add(sign);

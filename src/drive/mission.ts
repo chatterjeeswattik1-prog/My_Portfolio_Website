@@ -1,16 +1,16 @@
 // ---------------------------------------------------------------
 // The data-center tour is an on-call incident: production is down
 // and the player is paged. Each incident sits at a station in the
-// hall; fixing it reveals one fact about me. Facts come from
-// src/content, so they stay in sync with the site.
+// hall; fixing it reveals a headline fact and three short points
+// about my work. English and German.
 // ---------------------------------------------------------------
 import { profile } from '../content/profile';
 import { experience } from '../content/experience';
 import { projects } from '../content/projects';
-import { skills } from '../content/skills';
-import { certifications, certStatusLabel } from '../content/certifications';
-import { real, realLink } from '../lib/content';
+import { certifications } from '../content/certifications';
+import { realLink } from '../lib/content';
 import { skillGroupTitles } from '../data/catalog';
+import { L } from '../i18n';
 
 export interface Stage {
   key: string;
@@ -23,56 +23,100 @@ export interface Stage {
   alert: string;
   /** Where to go, in words. */
   where: string;
-  /** Command shown while the fix runs. */
+  /** Command shown while the fix runs (kept in English: it's a terminal). */
   cmd: string;
   /** Output line once it's fixed. */
   ok: string;
-  /** What the player learns about me. */
+  /** What the player learns about me: a title, one headline, three points. */
   title: string;
   fact: string;
+  points: string[];
 }
 
 const job = experience[0];
+const prev = experience[1];
 const pipeline = projects.find(p => p.diagram === 'pipeline') ?? projects[projects.length - 1];
-const proSkills = skills.flatMap(g => g.skills).filter(s => s.level === 'pro').map(s => s.name);
+const rhcsa = certifications.find(c => c.short === 'RHCSA');
 const email = realLink(profile.links.email);
 
 export const STAGES: Stage[] = [
   {
-    key: 'ack', label: 'Acknowledge', zoneId: 'about:me', sev: 'P1',
-    alert: 'Production is down. Customers are seeing errors.', where: 'NOC desk',
+    key: 'ack', zoneId: 'about:me', sev: 'P1',
+    label: L('Acknowledge', 'Bestätigen'),
+    alert: L('Production is down. Customers are seeing errors.', 'Produktion ausgefallen. Kunden sehen Fehlermeldungen.'),
+    where: L('NOC desk', 'Leitstand (NOC)'),
     cmd: 'pager ack INC-3107 --assign on-call', ok: 'acknowledged · war room open',
-    title: profile.name, fact: profile.tagline,
+    title: profile.name,
+    fact: L('The engineer on call tonight, and the one who keeps production boring.', 'Der Engineer in Bereitschaft, und der, der Produktion langweilig hält.'),
+    points: L(
+      [`${profile.headline}, ${profile.links.location}`, 'RHCSA-certified · runs AWS and Linux in production', 'Speaks English and German'],
+      [`${profile.headline}, ${profile.links.location}`, 'RHCSA-zertifiziert · betreibt AWS und Linux produktiv', 'Spricht Deutsch und Englisch'],
+    ),
   },
   {
-    key: 'restart', label: 'Restart app', zoneId: `experience:${job.id}`, sev: 'P1',
-    alert: `${job.company} app platform not responding`, where: `${job.company} rack`,
+    key: 'restart', zoneId: `experience:${job.id}`, sev: 'P1',
+    label: L('Restart app', 'App neu starten'),
+    alert: L(`${job.company} app platform not responding`, `${job.company}: App-Plattform reagiert nicht`),
+    where: L(`${job.company} rack`, `${job.company}-Rack`),
     cmd: 'systemctl restart app.service && curl -f /healthz', ok: 'active (running) · 200 OK',
-    title: `${job.company} · ${real(job.role) ?? 'Current role'}`, fact: job.summary,
+    title: `${job.company} · ${job.role}`,
+    fact: L('I run this company’s infrastructure, and it has had zero downtime to date.', 'Ich betreibe die Infrastruktur dieses Unternehmens, bisher ohne eine Minute Ausfall.'),
+    points: L(
+      ['Moved everything from Windows Server to Linux in one day, with zero downtime', 'Recovered from a catastrophic failure with zero data loss', 'Built a failover server and load balancer on AWS'],
+      ['Alles an einem Tag von Windows Server auf Linux migriert, ohne Ausfall', 'Einen Totalausfall ohne jeden Datenverlust behoben', 'Failover-Server und Load Balancer auf AWS aufgebaut'],
+    ),
   },
   {
-    key: 'tls', label: 'Rotate certs', zoneId: 'cert:rhcsa', sev: 'P1',
-    alert: 'TLS certificate expired on the edge', where: 'Secure cage (HSM)',
+    key: 'tls', zoneId: 'cert:rhcsa', sev: 'P1',
+    label: L('Rotate certs', 'Zertifikate erneuern'),
+    alert: L('TLS certificate expired on the edge', 'TLS-Zertifikat am Edge abgelaufen'),
+    where: L('Secure cage (HSM)', 'Sicherheitskäfig (HSM)'),
     cmd: 'certbot renew --deploy-hook "nginx -s reload"', ok: 'certificate valid · 90 days',
-    title: 'Certifications', fact: certifications.map(c => `${c.short}: ${certStatusLabel[c.status].toLowerCase()}`).join(' · '),
+    title: L('Security, certified', 'Sicherheit, zertifiziert'),
+    fact: rhcsa ? L(`${rhcsa.name} (RHCSA).`, `${rhcsa.name} (RHCSA).`) : profile.headline,
+    points: L(
+      ['Put every internal service behind a VPN and private subnets', 'Removed every plain-text password from a legacy environment', 'Routes internal traffic through a Caddy reverse proxy'],
+      ['Alle internen Dienste hinter VPN und private Subnetze gelegt', 'Sämtliche Klartext-Passwörter aus einer Altumgebung entfernt', 'Leitet internen Datenverkehr über einen Caddy-Reverse-Proxy'],
+    ),
   },
   {
-    key: 'test', label: 'Run checks', zoneId: skillGroupTitles[0]?.id ?? '', sev: 'P2',
-    alert: 'Health checks failing after the restart', where: 'Test bench',
+    key: 'test', zoneId: skillGroupTitles[0]?.id ?? '', sev: 'P2',
+    label: L('Run checks', 'Tests ausführen'),
+    alert: L('Health checks failing after the restart', 'Health Checks schlagen nach dem Neustart fehl'),
+    where: L('Test bench', 'Testbank'),
     cmd: './smoke-tests.sh --env production', ok: '24 passed · 0 failed',
-    title: 'Skills I used to fix it', fact: `Used at work: ${proSkills.slice(0, 7).join(', ')}.`,
+    title: L('The toolkit behind the fix', 'Das Werkzeug hinter dem Fix'),
+    fact: L('Linux, AWS and Python, used in production, not just in tutorials.', 'Linux, AWS und Python, im Produktivbetrieb eingesetzt, nicht nur im Tutorial.'),
+    points: L(
+      ['Linux & RHEL · Bash · monitoring and log analysis', 'AWS EC2 & ECR · Docker · Git · MySQL', 'Python automation and FastAPI backends'],
+      ['Linux & RHEL · Bash · Monitoring und Log-Analyse', 'AWS EC2 & ECR · Docker · Git · MySQL', 'Automatisierung mit Python und FastAPI-Backends'],
+    ),
   },
   {
-    key: 'redeploy', label: 'Redeploy', zoneId: `project:${pipeline.id}`, sev: 'P2',
-    alert: 'Last release is bad. Roll forward a good build.', where: `${pipeline.title} rack`,
+    key: 'redeploy', zoneId: `project:${pipeline.id}`, sev: 'P2',
+    label: L('Redeploy', 'Neu ausrollen'),
+    alert: L('Last release is bad. Roll forward a good build.', 'Letztes Release ist fehlerhaft. Funktionierenden Build ausrollen.'),
+    where: L(`${pipeline.title} rack`, `Rack: ${pipeline.title}`),
     cmd: 'jenkins build deploy --tag last-good --healthcheck', ok: 'deployed · health check passing',
-    title: pipeline.title, fact: pipeline.businessView,
+    title: pipeline.title,
+    fact: pipeline.businessView,
+    points: L(
+      ['Container images shipped through Amazon ECR in production', 'Failover and load balancing on AWS keep releases safe', 'Jenkins pipeline with health checks; blue-green designed next'],
+      ['Container-Images werden produktiv über Amazon ECR ausgeliefert', 'Failover und Load Balancing auf AWS sichern jedes Release ab', 'Jenkins-Pipeline mit Health Checks; Blue-Green als nächster Schritt'],
+    ),
   },
   {
-    key: 'uplink', label: 'Restore uplink', zoneId: 'contact:me', sev: 'P1',
-    alert: 'Core uplink flapping. Traffic dropping.', where: 'Core network (NE corner)',
+    key: 'uplink', zoneId: 'contact:me', sev: 'P1',
+    label: L('Restore uplink', 'Uplink wiederherstellen'),
+    alert: L('Core uplink flapping. Traffic dropping.', 'Core-Uplink instabil. Datenverkehr bricht ein.'),
+    where: L('Core network (NE corner)', 'Kernnetz (Nordost-Ecke)'),
     cmd: 'ip link set uplink0 up && ping -c3 gateway', ok: 'uplink stable · traffic restored',
-    title: 'Service restored', fact: `${profile.availability}.${email ? ` ${email}` : ''}`,
+    title: L('Service restored', 'Dienst wiederhergestellt'),
+    fact: `${profile.availability}.${email ? ` ${email}` : ''}`,
+    points: L(
+      [prev ? `Before Alcove: ${prev.role} at ${prev.company}` : profile.headline, 'Smart India Hackathon 2025 national finalist', 'Speaks English and German'],
+      [prev ? `Davor: ${prev.role} bei ${prev.company}` : profile.headline, 'Nationaler Finalist beim Smart India Hackathon 2025', 'Spricht Deutsch und Englisch'],
+    ),
   },
 ];
 

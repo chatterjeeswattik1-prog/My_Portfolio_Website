@@ -1,26 +1,25 @@
 // ---------------------------------------------------------------
-// SKILLS: from the CV (December 2026). Each skill carries an evidence
-// level so lab or learning skills are never presented as production work.
-//   pro   = used in professional work (Alcove Realty, Marvel Solutions)
+// SKILLS, in English and German (from the CV, December 2026).
+//   pro   = used in professional work (Alcove Realty, Marvex Solutions)
 //   lab   = personal projects, lab work and hackathons
 //   learn = currently learning
-// The first ten "pro" skills appear in the 3D tour's skill boxes.
+// The first ten "pro" skills become the boxes in the 3D tour.
 // ---------------------------------------------------------------
+import { L } from '../i18n';
 
 export type Level = 'pro' | 'lab' | 'learn';
 
-export const levelLabel: Record<Level, string> = {
-  pro: 'Professional experience',
-  lab: 'Personal lab experience',
-  learn: 'Currently learning',
-};
+export const levelLabel: Record<Level, string> = L(
+  { pro: 'Professional experience', lab: 'Personal lab experience', learn: 'Currently learning' },
+  { pro: 'Berufserfahrung', lab: 'Eigene Laborprojekte', learn: 'Lerne ich gerade' },
+);
 
 export interface SkillGroup {
   title: string;
   skills: { name: string; level: Level }[];
 }
 
-export const skills: SkillGroup[] = [
+const en: SkillGroup[] = [
   {
     title: 'Linux & Systems Administration',
     skills: [
@@ -86,11 +85,33 @@ export const skills: SkillGroup[] = [
   },
 ];
 
-export const coreStrengths = [
-  'Linux',
-  'AWS',
-  'Python',
-  'System Reliability',
-  'Infrastructure Security',
-  'Backend APIs',
-];
+const DE_NAMES: Record<string, string> = {
+  'Bash scripting': 'Bash-Skripting',
+  'User & permission management': 'Benutzer- & Rechteverwaltung',
+  'Monitoring & log analysis': 'Monitoring & Log-Analyse',
+  'Cron scheduling': 'Cron-Jobs',
+  'KVM virtualisation': 'KVM-Virtualisierung',
+  'Load balancing & failover': 'Load Balancing & Failover',
+  'Python automation (os, subprocess)': 'Automatisierung mit Python (os, subprocess)',
+  'VPN & private subnets': 'VPN & private Subnetze',
+  'Server hardening': 'Server-Härtung',
+  'Access control': 'Zugriffskontrolle',
+  'SQL injection & DDoS prevention': 'Schutz vor SQL-Injection & DDoS',
+  'Ethical hacking fundamentals': 'Grundlagen Ethical Hacking',
+  'REST APIs': 'REST-APIs',
+};
+const DE_GROUPS: Record<string, string> = {
+  'Linux & Systems Administration': 'Linux & Systemadministration',
+  'Cloud & Infrastructure': 'Cloud & Infrastruktur',
+  'DevOps & Automation': 'DevOps & Automatisierung',
+  Security: 'Sicherheit',
+  'Programming & Backend': 'Programmierung & Backend',
+};
+const de: SkillGroup[] = en.map(g => ({
+  title: DE_GROUPS[g.title] ?? g.title,
+  skills: g.skills.map(s => ({ ...s, name: DE_NAMES[s.name] ?? s.name })),
+}));
+
+export const skills = L(en, de);
+
+export const coreStrengths = ['Linux', 'AWS', 'Python', 'System Reliability', 'Infrastructure Security', 'Backend APIs'];
