@@ -21,7 +21,7 @@ Node 18+ (20 recommended).
 
 All text lives in `src/content/` (profile, experience, projects, skills, certifications), **in English and German**: each file has an `en` and a `de` version, picked with `L(en, de)` from `src/i18n.ts`. When you change a fact, change it in both. Game texts are in `src/drive/mission.ts`, also in both languages.
 
-Anything in `[square brackets]` is a placeholder: highlighted in `npm run dev` (with a checklist in the corner) and hidden in production. Still to fill in: LinkedIn and GitHub URLs (`profile.ts`) , the project links in `projects.ts` (RCADP, Suryadut, Parashurama, Khaww) and the Red Hat verification link (`certifications.ts`). Projects marked `tour: true` (max three, including the `pipeline` one) become racks in the 3D tour.
+Anything in `[square brackets]` is a placeholder: highlighted in `npm run dev` (with a checklist in the corner) and hidden in production. Still to fill in: the remaining project links in `projects.ts` (Suryadut). The CV text lives in `src/content/cv.ts` (EN/DE); regenerate the PDFs with `npm run build && npm run cv`. Projects marked `tour: true` (max three, including the `pipeline` one) become racks in the 3D tour.
 
 ## CV (English and German PDFs)
 

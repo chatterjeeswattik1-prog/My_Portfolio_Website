@@ -1,44 +1,34 @@
 // ---------------------------------------------------------------
-// The CV, in the original CV's format (US Letter, single column,
-// Calibri, blue section rules), rendered from the same content files
-// as the website so the PDF can never drift from the site.
-// Open #/cv (English) or ?lang=de#/cv (German); `npm run cv` prints both.
+// The CV (US Letter, Calibri/Carlito, blue headings over a thin rule),
+// laid out from content/cv.ts. Open #/cv (English) or ?lang=de#/cv
+// (German); `npm run cv` prints both to public/assets/.
 // ---------------------------------------------------------------
 import { Fragment, useEffect, type ReactNode } from 'react';
 import { profile } from '../content/profile';
-import { experience } from '../content/experience';
-import { projects, type Project } from '../content/projects';
-import { skills } from '../content/skills';
-import { certifications } from '../content/certifications';
-import { realLink, realList } from '../lib/content';
+import { cv, type CvLink } from '../content/cv';
 import { L, LANG } from '../i18n';
 import '../styles/cv.css';
 
-/** Hackathon entries get the event as their heading, like the original CV. */
-const HACKATHONS: Record<string, { event: string; role: string }> = {
-  suryadut: {
-    event: L('Smart India Hackathon 2025 – Grand Finalist (AICTE, Ministry of Education)', 'Smart India Hackathon 2025 – Grand Finalist (AICTE, Bildungsministerium)'),
-    role: L('Role: Lead Ideologist · GIET University, Gunupur, November 2025', 'Rolle: Lead Ideologist · GIET University, Gunupur, November 2025'),
-  },
-  parashurama: {
-    event: L('Smart India Hackathon 2026 – Ministry of Defence (PS SIH26247)', 'Smart India Hackathon 2026 – Verteidigungsministerium (PS SIH26247)'),
-    role: L('Team Dhwanik_TH06', 'Team Dhwanik_TH06'),
-  },
-};
-
-const Section = ({ title, children }: { title: string; children: ReactNode }) => (
-  <section className="cv-sec"><h2>{title}</h2>{children}</section>
+const Section = ({ title, pageBreak, children }: { title: string; pageBreak?: boolean; children: ReactNode }) => (
+  <section className={`cv-sec${pageBreak ? ' page-break' : ''}`}><h2>{title}</h2>{children}</section>
 );
 
-/** "Title | GitHub | Demo" with the links that are filled in. */
-function links(p: Project) {
-  const all = [
-    ...(realLink(p.github) ? [{ label: 'GitHub', href: p.github! }] : []),
-    ...(realLink(p.docs) ? [{ label: L('Docs', 'Doku'), href: p.docs! }] : []),
-    ...(p.links ?? []).filter(l => realLink(l.href)),
-  ];
-  return all.map(l => <Fragment key={l.label}><span className="sep">|</span><a href={l.href}>{l.label}</a></Fragment>);
+/** Renders **bold** spans inside a line. */
+const rich = (s: string) => s.split(/\*\*(.+?)\*\*/).map((part, i) => (i % 2 ? <b key={i}>{part}</b> : part));
+
+const Sep = () => <span className="sep">|</span>;
+
+const linkList = (links: CvLink[]) => links.map((l, i) => <Fragment key={l.href}>{i > 0 && <Sep />}<a href={l.href}>{l.label}</a></Fragment>);
+
+/** Links on their own line, as in the reference CV. */
+function Links({ links }: { links?: CvLink[] }) {
+  if (!links?.length) return null;
+  return <p className="cv-links">{linkList(links)}</p>;
 }
+/** " | Link" at the end of a title line. */
+const InlineLinks = ({ links }: { links?: CvLink[] }) => (links?.length ? <span className="cv-light"><Sep />{linkList(links)}</span> : null);
+
+const Bullets = ({ items }: { items: string[] }) => <ul>{items.map(b => <li key={b}>{rich(b)}</li>)}</ul>;
 
 export default function Cv() {
   useEffect(() => {
@@ -47,98 +37,80 @@ export default function Cv() {
     return () => document.documentElement.classList.remove('cv-mode');
   }, []);
 
-  const email = realLink(profile.links.email);
-  const linkedin = realLink(profile.links.linkedin);
-  const github = realLink(profile.links.github);
-  const rhcsa = certifications.find(c => c.short === 'RHCSA');
-  const own = projects.filter(p => !HACKATHONS[p.id]);
-  const hack = projects.filter(p => HACKATHONS[p.id]);
-  const contact = [
-    profile.phone,
-    email && <a key="e" href={`mailto:${email}`}>{email}</a>,
-    linkedin && <a key="l" href={linkedin}>LinkedIn</a>,
-    github && <a key="g" href={github}>GitHub</a>,
-  ].filter(Boolean);
-  const otherWins = profile.achievements.filter(a => !/Hackathon|RHCSA/i.test(a));
+  const h = cv.h;
+  const email = profile.links.email;
 
   return (
     <div className="cv" lang={LANG}>
       <header className="cv-head">
         <h1>{profile.name}</h1>
-        <p>{contact.map((c, i) => <Fragment key={i}>{i > 0 && <span className="sep">|</span>}{c}</Fragment>)}</p>
+        <p className="cv-sub">{cv.subtitle}</p>
+        <p>{cv.location}<Sep />{profile.phone}<Sep /><a href={`mailto:${email}`}>{email}</a></p>
+        <Links links={cv.headerLinks} />
       </header>
 
-      <Section title={L('Professional Summary', 'Profil')}>
-        <p className="cv-para">{profile.cvSummary}</p>
+      <Section title={h.summary}><p>{cv.summary}</p></Section>
+
+      <Section title={h.experience}>
+        {cv.jobs.map(j => (
+          <div key={j.company} className="cv-item">
+            <p className="cv-title">{j.role} – {j.company}</p>
+            <p className="cv-meta">{j.place}<Sep />{j.period}</p>
+            <Bullets items={j.bullets} />
+          </div>
+        ))}
       </Section>
 
-      <Section title={L('Experience', 'Berufserfahrung')}>
-        {experience.map(x => {
-          // the headline achievements first, then the day-to-day work (minus repeats)
-          const bullets = [...realList(x.improvements).slice(0, 2), ...realList(x.responsibilities), ...(x.awards ?? []).map(a => L(`Received the ${a}.`, `Ausgezeichnet mit dem ${a}.`))];
-          return (
-            <div key={x.id} className="cv-item">
-              <p className="cv-title">{x.role} – {x.company}</p>
-              <p className="cv-meta">{profile.links.location}<span className="sep">|</span>{x.period}</p>
-              <ul>{bullets.map(b => <li key={b}>{b.replace(/\.?$/, '.')}</li>)}</ul>
-            </div>
-          );
-        })}
+      <Section title={h.skills}>
+        {cv.skills.map(([group, items]) => <p key={group} className="cv-skill"><b>{group}:</b> {items}</p>)}
       </Section>
 
-      <Section title={L('Technical Skills', 'Technische Kenntnisse')}>
-        {skills.map(g => <p key={g.title} className="cv-skill"><b>{g.title}:</b> {g.skills.map(s => s.name).join(', ')}</p>)}
-      </Section>
-
-      <Section title={L('Education', 'Ausbildung')}>
+      <Section title={h.education}>
         {profile.education.map(e => (
-          <div key={e.title} className="cv-item tight">
+          <div key={e.title} className="cv-item">
             <p className="cv-title">{e.title}</p>
-            <p className="cv-meta">{e.place}{e.period && <><span className="sep">|</span>{e.period}</>}</p>
+            <p className="cv-meta">{e.place}{e.period && <><Sep />{e.period}</>}</p>
           </div>
         ))}
       </Section>
 
-      {rhcsa && (
-        <Section title={L('Certifications', 'Zertifizierungen')}>
-          <p className="cv-title">{rhcsa.name} (RHCSA)<span className="cv-light"> – {L(`perfect score ${rhcsa.score}`, `perfekte Punktzahl ${rhcsa.score}`)} · {L('Exam', 'Prüfung')} {rhcsa.exam}</span></p>
-        </Section>
-      )}
+      <Section title={h.certifications}>
+        <p><b>{cv.cert.name}</b> – {cv.cert.detail} · <a href={cv.cert.verify.href}>{cv.cert.verify.label}</a></p>
+      </Section>
 
-      <Section title={L('Projects', 'Projekte')}>
-        {own.map(p => (
-          <div key={p.id} className="cv-item">
-            <p className="cv-title">{p.title}{links(p)}</p>
-            <p className="cv-tech">{L('Technologies', 'Technologien')}: {p.technologies.join(', ')}</p>
-            <ul>{p.highlights.map(h => <li key={h}>{h.replace(/\.?$/, '.')}</li>)}</ul>
+      <Section title={h.projects} pageBreak>
+        {cv.projects.map(p => (
+          <div key={p.title} className="cv-item">
+            <p className="cv-title">{p.title}{p.inline && <InlineLinks links={p.links} />}</p>
+            <p className="cv-meta"><b>{h.technologies}:</b> {p.technologies}</p>
+            <Bullets items={p.bullets} />
+            {p.note && <p><b>{p.note.label}:</b> {p.note.text}</p>}
+            {!p.inline && <Links links={p.links} />}
           </div>
         ))}
       </Section>
 
-      <Section title={L('Hackathon Projects & Achievements', 'Hackathon-Projekte & Erfolge')}>
-        {hack.map(p => (
-          <div key={p.id} className="cv-item">
-            <p className="cv-title">{HACKATHONS[p.id].event}</p>
-            <p className="cv-meta">{L('Project', 'Projekt')}: {p.title}{links(p)}</p>
-            <p className="cv-tech">{HACKATHONS[p.id].role}</p>
-            <ul>{p.highlights.filter(h => !/Hackathon/i.test(h)).map(h => <li key={h}>{h.replace(/\.?$/, '.')}</li>)}</ul>
+      <Section title={h.hackathons}>
+        {cv.hackathons.map(x => (
+          <div key={x.event} className="cv-item">
+            <p className="cv-title">{x.event}</p>
+            <p className="cv-meta">{h.projectLabel}: {x.project}{x.inline && <InlineLinks links={x.links} />}</p>
+            <p className="cv-meta">{x.role}</p>
+            <Bullets items={x.bullets} />
+            {!x.inline && <Links links={x.links} />}
           </div>
         ))}
-        {otherWins.length > 0 && (
-          <div className="cv-item">
-            <p className="cv-title">{L('Other achievements', 'Weitere Erfolge')}</p>
-            <ul>{otherWins.map(a => <li key={a}>{a}</li>)}</ul>
-          </div>
-        )}
+        <div className="cv-item">
+          <p className="cv-title">{h.other}</p>
+          <Bullets items={cv.other} />
+        </div>
       </Section>
 
-      <Section title={L('Languages & Soft Skills', 'Sprachen & Soft Skills')}>
-        <p className="cv-para"><b>{L('Languages', 'Sprachen')}:</b> {profile.languages.map(l => l.name).join(', ')}<span className="sep">|</span>{profile.softSkills.join(' • ')}</p>
+      <Section title={h.languages}>
+        <p><b>{h.languagesLabel}:</b> {cv.languages}<Sep />{cv.softSkills}</p>
       </Section>
 
-      <Section title={L('Professional Interests', 'Berufliche Interessen')}>
-        <p className="cv-para">{realList(profile.interests).join(' • ')}</p>
-      </Section>
+      <Section title={h.interests}><p>{cv.interests}</p></Section>
     </div>
   );
 }

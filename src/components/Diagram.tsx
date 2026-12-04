@@ -173,6 +173,26 @@ export default function Diagram({ kind, compact = false }: { kind: Kind; compact
     );
   }
 
+  if (kind === 'game') {
+    return (
+      <svg viewBox="0 0 560 210" style={style} role="img" aria-label="Project Realism: browsers join through a Vercel lobby backed by Upstash Redis, then play peer to peer over WebRTC with an always-on dedicated match server on CentOS">
+        <Defs id={head} />
+        <Node x={10} y={20} w={130} label="Player browser" sub="Three.js · Rapier" color={C.built} />
+        <Node x={10} y={142} w={130} label="Player browser" sub="up to 20 / match" color={C.built} />
+        <Node x={206} y={20} w={150} label="Vercel lobby" sub="serverless API" color={C.built} />
+        <Node x={206} y={142} w={150} label="WebRTC" sub="peer to peer" color={C.built} />
+        <Node x={420} y={20} w={126} label="Upstash Redis" sub="match list" color={C.built} />
+        <Node x={406} y={142} w={140} label="Match server" sub="CentOS · headless" color={C.built} />
+        <Arrow head={head} d="M140 40 L204 40" />
+        <Arrow head={head} d="M356 40 L418 40" />
+        <Arrow head={head} d="M140 162 L204 162" />
+        <Arrow head={head} d="M356 162 L404 162" />
+        <Arrow head={head} d="M281 62 L281 140" dashed />
+        <Arrow head={head} d="M476 140 L380 62" color={C.muted} animated={false} dashed />
+      </svg>
+    );
+  }
+
   if (kind === 'homelab') {
     return (
       <svg viewBox="0 0 560 210" style={style} role="img" aria-label="Home lab: remote devices reach a Linux host running Docker with Jellyfin and Nextcloud; virtualisation, monitoring and backups are next">

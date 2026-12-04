@@ -9,11 +9,11 @@ const links = {
   /** CV PDFs, generated from these content files with `npm run cv`. */
   cv: '/assets/Swattik_Chatterjee_CV_EN.pdf',
   cvDe: '/assets/Swattik_Chatterjee_Lebenslauf_DE.pdf',
-  github: 'https://github.com/[your-github]',
-  linkedin: 'https://www.linkedin.com/in/[your-linkedin]',
+  github: 'https://github.com/chatterjeeswattik1-prog',
+  linkedin: 'https://www.linkedin.com/in/swattik-chatterjee-80a454360/',
   email: 'chatterjeeswattik1@gmail.com',
   /** Public repo for this website. */
-  source: 'https://github.com/[your-github]/devops-workspace',
+  source: 'https://github.com/chatterjeeswattik1-prog/My_Portfolio_Website',
 };
 
 const en = {

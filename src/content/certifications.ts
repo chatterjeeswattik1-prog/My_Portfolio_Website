@@ -10,7 +10,7 @@ export interface Certification {
   exam?: string;
   /** Exam score, e.g. '300/300'. */
   score?: string;
-  /** Public verification link (Red Hat certification central). Placeholder until filled in. */
+  /** Public verification link (the Credly badge). */
   verify?: string;
   note?: string;
 }
@@ -23,7 +23,7 @@ export const certifications: Certification[] = [
     status: 'certified',
     exam: 'EX200',
     score: '300/300',
-    verify: '[Red Hat verification link]',
+    verify: 'https://www.credly.com/badges/451c5567-ef72-4f82-a2da-80fc35c0ebf8/public_url',
   },
 ];
 

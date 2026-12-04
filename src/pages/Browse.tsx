@@ -186,6 +186,7 @@ export default function Browse({ profileId, onSwitchProfile, openId, onOpenChang
                   <div className="pj-foot">
                     <div className="chips">{p.technologies.slice(0, 6).map(s => <span key={s}>{s}</span>)}</div>
                     <div className="pj-links">
+                      {p.internal && <span className="link-btn is-internal" title={p.internal}>{p.internal}</span>}
                       <ExtLink href={p.github} className="link-btn" label="GitHub"><IconGithub />GitHub</ExtLink>
                       <ExtLink href={p.docs} className="link-btn" label={L('Docs', 'Doku')}>{L('Docs', 'Doku')}</ExtLink>
                       {p.links?.map(l => <ExtLink key={l.label} href={l.href} className="link-btn" label={l.label}>{l.label}</ExtLink>)}
@@ -243,7 +244,7 @@ export default function Browse({ profileId, onSwitchProfile, openId, onOpenChang
                 </span>
                 <span className="rh-issuer">{c.issuer} · {L('Certified', 'Zertifiziert')}</span>
                 <Lcd lines={[c.score ? `${L('SCORE', 'PUNKTE')} ${c.score}` : L('KEY VALID', 'SCHLÜSSEL GÜLTIG'), c.exam ? `${L('EXAM', 'PRÜFUNG')} ${c.exam} · ${L('PASS', 'BESTANDEN')}` : '']} />
-                <ExtLink href={c.verify} className="btn rh-verify" label={L('Verify with Red Hat', 'Bei Red Hat prüfen')}><IconCheck />{L('Verify with Red Hat', 'Bei Red Hat prüfen')}</ExtLink>
+                <ExtLink href={c.verify} className="btn rh-verify" label={L('Verify on Credly', 'Bei Credly prüfen')}><IconCheck />{L('Verify on Credly', 'Bei Credly prüfen')}</ExtLink>
               </div>
               <div className="rh-body">
                 <span className="state on"><Leds leds={[{ c: 'green', blink: 'slow' }]} />{c.score ? L(`Earned with a perfect score · ${c.score}`, `Mit perfekter Punktzahl bestanden · ${c.score}`) : L('Earned', 'Bestanden')}</span>

@@ -31,8 +31,8 @@ export interface Title {
   points?: string[];
 }
 
-const projectIcon: Record<string, IconName> = { twc: 'gear', 'zero-trust': 'shield', rcadp: 'heart', 'deploy-automation': 'branch', suryadut: 'zap', parashurama: 'play', khaww: 'pin', homelab: 'server' };
-const projectHue: Record<string, number> = { twc: 160, 'zero-trust': 205, rcadp: 220, 'deploy-automation': 180, suryadut: 40, parashurama: 350, khaww: 25, homelab: 265 };
+const projectIcon: Record<string, IconName> = { twc: 'gear', 'zero-trust': 'shield', rcadp: 'heart', 'deploy-automation': 'branch', suryadut: 'zap', parashurama: 'play', khaww: 'pin', homelab: 'server', 'project-reality': 'cube' };
+const projectHue: Record<string, number> = { twc: 160, 'zero-trust': 205, rcadp: 220, 'deploy-automation': 180, suryadut: 40, parashurama: 350, khaww: 25, homelab: 265, 'project-reality': 300 };
 
 export const projectTitles: Title[] = projects.map(p => {
   const kinds = new Set(p.architecture.map(a => a.status));

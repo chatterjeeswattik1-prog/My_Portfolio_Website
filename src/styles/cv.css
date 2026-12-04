@@ -1,62 +1,55 @@
-/* Printable CV (#/cv), matching the original Word CV:
-   US Letter, 0.7in side margins, Calibri, dark-blue headings over a thin blue rule.
-   The page margins come from @page so every page (not just the first) gets them. */
-html.cv-mode, html.cv-mode body { background: #e9ecef !important; color: #000; overflow-x: hidden; }
+/* Printable CV (#/cv), matched to the reference CV:
+   US Letter, 0.58in side margins, Calibri/Carlito 8.8pt on 1.2 leading,
+   10.3pt blue headings over a 0.6pt rule in the same blue (#1f4e9e).
+   Page margins come from @page so every page gets them. */
+
+/* The site is dark (color-scheme: dark); printed page margins take the canvas
+   colour, so the CV page switches the whole document to light. */
+html.cv-mode { color-scheme: light !important; background: #fff !important; }
+html.cv-mode body, html.cv-mode #root { background: #fff !important; color: #000; overflow-x: hidden; }
+@media screen { html.cv-mode, html.cv-mode body { background: #e9ecef !important; } }
+
 .cv {
-  --blue: #1f4e78; --rule: #5b9bd5; --link: #0563c1;
-  box-sizing: border-box; width: 8.5in; min-height: 11in; margin: 24px auto; padding: 0.55in 0.7in 0.6in;
+  --blue: #1f4e9e;
+  box-sizing: border-box; width: 8.5in; min-height: 11in; margin: 24px auto; padding: 30pt 42pt 40pt;
   background: #fff; color: #000; box-shadow: 0 10px 40px rgba(0,0,0,.18);
-  font-family: Calibri, Carlito, 'Segoe UI', Arial, sans-serif; font-size: 10pt; line-height: 1.18;
+  font-family: Calibri, Carlito, 'Segoe UI', Arial, sans-serif; font-size: 8.8pt; line-height: 1.2;
+  orphans: 2; widows: 2;
 }
 .cv * { box-sizing: border-box; }
 .cv p, .cv h1, .cv h2, .cv ul { margin: 0; }
-.cv a { color: var(--link); text-decoration: underline; }
-.cv .sep { margin: 0 .55em; color: #000; }
+.cv b { font-weight: 700; }
+.cv a { color: var(--blue); text-decoration: none; }
+.cv .sep { margin: 0 .6em; }
 
-.cv-head { text-align: center; margin-bottom: 8pt; }
-.cv-head h1 { font-size: 17pt; font-weight: 700; color: var(--blue); text-transform: uppercase; letter-spacing: .02em; line-height: 1.15; }
-.cv-head p { font-size: 9.4pt; margin-top: 3pt; }
+.cv-head { text-align: center; }
+.cv-head h1 { font-size: 17pt; font-weight: 700; color: var(--blue); text-transform: uppercase; line-height: 1.05; }
+.cv-head .cv-sub { font-weight: 700; margin-top: 1pt; }
 
-.cv-sec { margin-top: 8pt; }
-.cv-sec h2 { font-size: 11pt; font-weight: 700; color: var(--blue); text-transform: uppercase; letter-spacing: .01em;
-  padding-bottom: 1.5pt; border-bottom: 1pt solid var(--rule); margin-bottom: 5pt; break-after: avoid; }
+.cv-sec { margin-top: 6.2pt; }
+.cv-sec h2 { font-size: 10.3pt; font-weight: 700; color: var(--blue); text-transform: uppercase; line-height: 1.05;
+  padding-bottom: .5pt; border-bottom: .6pt solid var(--blue); margin-bottom: 4.3pt; break-after: avoid; }
 
-.cv-item { margin-bottom: 4pt; break-inside: avoid; }
-.cv-item.tight { margin-bottom: 3pt; }
+.cv-item + .cv-item { margin-top: 2.5pt; }
 .cv-title { font-weight: 700; break-after: avoid; }
-.cv-light { font-weight: 400; }
-.cv-meta { margin-top: 1.5pt; }
-.cv-tech { font-style: italic; font-size: 9pt; margin-top: 1.5pt; }
-.cv ul { list-style: none; padding: 0; margin-top: 2pt; }
-.cv li { position: relative; padding-left: 22pt; margin: 1pt 0; }
-.cv li::before { content: '•'; position: absolute; left: 10pt; }
-.cv-skill { margin-bottom: 2.5pt; }
+.cv-meta { break-after: avoid; }
+.cv-skill { break-inside: avoid; }
+.cv ul { list-style: none; padding: 0; }
+.cv li { position: relative; padding-left: 22pt; margin: .55pt 0; break-inside: avoid; }
+.cv li::before { content: '•'; position: absolute; left: 11pt; top: -.6pt; font-family: Helvetica, Arial, sans-serif; font-size: 10pt; }
+.cv-item > :last-child { break-after: auto; }
 
-@page { size: Letter; margin: 0.55in 0.7in 0.6in; }
+@page { size: Letter; margin: 30pt 42pt 40pt; }
 @media print {
-  html.cv-mode, html.cv-mode body { background: #fff !important; }
   .cv { width: auto; min-height: 0; margin: 0; padding: 0; box-shadow: none; }
 }
 @media screen and (max-width: 860px) {
   .cv { width: auto; min-height: 0; margin: 0; padding: 18px; }
 }
-
-/* The site is dark (color-scheme: dark); printed page margins take the canvas colour,
-   so the CV page must switch the whole document to light. */
-html.cv-mode { color-scheme: light !important; background: #fff !important; }
-html.cv-mode body, html.cv-mode #root { background: #fff !important; }
-@media screen { html.cv-mode, html.cv-mode body { background: #e9ecef !important; } }
-
-/* Let long entries flow across the page break (no half-empty pages),
-   but never strand a heading or split a single bullet. */
-.cv-item { break-inside: auto; }
-.cv-title, .cv-meta, .cv-tech { break-after: avoid; }
-.cv li, .cv-skill, .cv-para { break-inside: avoid; }
-.cv { orphans: 2; widows: 2; }
-/* slightly tighter leading so all eight projects fit on two pages */
-.cv { line-height: 1.12; }
-.cv-sec { margin-top: 7pt; }
-.cv-sec h2 { margin-bottom: 4pt; }
-.cv li { margin: .5pt 0; }
-/* keep-with-next only inside an entry, never chaining one entry/section to the next */
-.cv-item > :last-child, .cv-sec > p.cv-title:last-child { break-after: auto; }
+/* like the reference: Projects open page 2 */
+@media print { .cv-sec.page-break { break-before: page; margin-top: 0; } }
+.cv-sec { margin-top: 5.2pt; }
+.cv-sec h2 { margin-bottom: 3.8pt; }
+.cv-item + .cv-item { margin-top: 1.8pt; }
+.cv li { margin: .4pt 0; }
+.cv-light { font-weight: 400; }

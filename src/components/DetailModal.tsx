@@ -178,7 +178,7 @@ function renderBody(t: Title): Body {
         kicker: `${c.issuer} · ${certStatusLabel[c.status]}`,
         facts: [...(c.score ? [L(`Perfect score: ${c.score}`, `Perfekte Punktzahl: ${c.score}`)] : []), L('100% hands-on exam', '100 % praktische Prüfung'), ...(c.exam ? [`${L('Exam', 'Prüfung')} ${c.exam}`] : [])],
         main: <p className="lead">{rhcsaPitch.claim}</p>,
-        cta: <ExtLink href={c.verify} label={L('Verify with Red Hat', 'Bei Red Hat prüfen')}>{L('Verify with Red Hat', 'Bei Red Hat prüfen')}</ExtLink>,
+        cta: <ExtLink href={c.verify} label={L('Verify on Credly', 'Bei Credly prüfen')}>{L('Verify on Credly', 'Bei Credly prüfen')}</ExtLink>,
         sections: <>
           <Steps title={L('Why it matters', 'Warum sie zählt')} items={rhcsaPitch.why.map(w => ({ t: w.big, d: w.text }))} />
           <section className="modal-section"><h3>{L('What it proves I can do', 'Was sie belegt')}</h3>
